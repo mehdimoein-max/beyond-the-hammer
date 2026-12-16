@@ -1,0 +1,3113 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>فراتر از چکش ۲ | بازی شهرسازی و تصمیم‌گیری</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       1. Minimalist Scandinavian / OMIMO Design Tokens
+       ========================================================= */
+    :root {
+      --bg-page: #f4f3ee;
+      --surface: #ffffff;
+      --surface-soft: #f8f7f3;
+      --border: #e4e2d8;
+      --border-strong: #d0cdc0;
+
+      --ink: #1d2729;
+      --ink-soft: #5f6d70;
+      --ink-muted: #8a9698;
+
+      --accent: #167864;
+      --accent-hover: #115e4e;
+      --accent-soft: #ebf5f2;
+
+      --warn: #c77d1b;
+      --warn-soft: #fdf5e6;
+
+      --danger: #c94a38;
+      --danger-soft: #fcf0ee;
+
+      --shadow-sm: 0 2px 8px rgba(24, 34, 36, 0.04);
+      --shadow-md: 0 10px 28px rgba(24, 34, 36, 0.07);
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: auto;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Vazirmatn', Tahoma, system-ui, sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    button:focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       2. Main Game Frame (Clean, Spacious & Responsive)
+       ========================================================= */
+    .game-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Minimal Top HUD */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .logo-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #cce5de;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .stat-pill.score-pill {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: #cde6df;
+    }
+
+    .stat-pill.combo-pill {
+      background: var(--warn-soft);
+      border-color: #f1d4a4;
+      color: var(--warn);
+      animation: pulsePop 0.3s ease;
+    }
+
+    .hearts-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 14px;
+    }
+
+    .heart-lost {
+      opacity: 0.2;
+      filter: grayscale(1);
+      transform: scale(0.85);
+    }
+
+    .hud-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .hud-btn:hover {
+      background: var(--accent-soft);
+      border-color: #beded5;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pmo-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      border: 1.5px solid #ebcb95;
+      color: #995d0d;
+      font-size: 12.2px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .pmo-btn:hover:not(:disabled) {
+      background: #fae9c8;
+      transform: translateY(-1px);
+    }
+
+    .pmo-btn:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+
+    /* =========================================================
+       3. Interactive World Stage (Minimalist City + Deck)
+       ========================================================= */
+    .stage-wrap {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .city-viewport {
+      position: relative;
+      width: 100%;
+      background: #eef2ee;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .city-viewport svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 265px;
+    }
+
+    .city-bar {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .city-tag {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(29, 39, 41, 0.08);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Slim Minimal Timer Rail */
+    .timer-rail {
+      height: 5px;
+      width: 100%;
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.25s ease;
+    }
+
+    .timer-fill.urgent {
+      background: var(--danger);
+    }
+
+    /* =========================================================
+       4. Action Deck (Clean Cards & Tactile Controls)
+       ========================================================= */
+    .action-deck {
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      position: relative;
+    }
+
+    /* Mission Card (Drop Target) */
+    .mission-card {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .mission-card.drop-ready {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 4px rgba(22, 120, 100, 0.14);
+      transform: scale(1.01);
+    }
+
+    .mission-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mission-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mission-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .mission-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .mission-building {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .step-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid #cce5de;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .step-pill.crisis {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #f0cbc5;
+    }
+
+    .step-pill.urgent {
+      background: var(--warn-soft);
+      color: #9e600c;
+      border-color: #efd09c;
+    }
+
+    .step-pill.twist {
+      background: #f3effa;
+      color: #5b4587;
+      border-color: #d8cce9;
+    }
+
+    .clue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .clue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .speech-bubble {
+      background: var(--surface);
+      border-right: 3px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .drop-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* =========================================================
+       5. Minimalist Toolbox Dock (Calm Cards + Subtle Accent)
+       ========================================================= */
+    .toolbox-dock {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tool-tile {
+      user-select: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      padding: 10px 6px 9px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-bottom: 3px solid var(--t-accent, var(--border-strong));
+      color: var(--ink);
+      touch-action: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tool-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: var(--surface-soft);
+      border-color: var(--t-accent, var(--accent));
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tool-tile:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .tool-tile:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+
+    .tool-tile.eliminated {
+      opacity: 0.2;
+      filter: grayscale(1);
+      text-decoration: line-through;
+      border-style: dashed;
+      pointer-events: none;
+    }
+
+    .toolbox-dock.pro-mode .tool-tile-tag {
+      display: none;
+    }
+
+    .toolbox-dock.pro-mode .tool-tile {
+      padding: 12px 6px;
+    }
+
+    .pmo-hint-box {
+      background: var(--warn-soft);
+      border: 1px solid #ecd09c;
+      color: #7c4d0e;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-top: 10px;
+      line-height: 1.55;
+      animation: popIn 0.2s ease;
+    }
+
+    /* Map Selection Dispatch Grid */
+    .dispatch-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dispatch-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .dispatch-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .dispatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .dispatch-card {
+      position: relative;
+      text-align: right;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-bottom: 3px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.13s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .dispatch-card:hover {
+      transform: translateY(-2px);
+      background: var(--surface);
+      border-color: var(--accent);
+      border-bottom-color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dispatch-card.is-urgent {
+      background: #fffcf5;
+      border-color: #e9c990;
+      border-bottom-color: #c77d1b;
+    }
+
+    .dispatch-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .dispatch-card-icon {
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .dispatch-card-bldg {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .dispatch-card-name {
+      font-size: 13.8px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .dispatch-urgent-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--warn-soft);
+      color: #9e600c;
+      border: 1px solid #efd09c;
+    }
+
+    .map-spot-clickable {
+      cursor: pointer;
+    }
+
+    .map-spot-clickable:hover circle.pin-bg {
+      filter: brightness(1.08);
+    }
+
+    /* Pro Mode Toggle Pill */
+    .pro-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      font-size: 12.6px;
+      font-weight: 800;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pro-toggle-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #0e5949;
+    }
+
+    .toggle-track {
+      width: 34px;
+      height: 19px;
+      border-radius: 99px;
+      background: #cfd5d3;
+      position: relative;
+      transition: background-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .pro-toggle-btn.active .toggle-track {
+      background: var(--accent);
+    }
+
+    .toggle-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .pro-toggle-btn.active .toggle-thumb {
+      transform: translateX(-15px);
+    }
+
+    .swipe-card.is-twist {
+      background: #faf8fe;
+      border-color: #d6c8eb;
+    }
+
+    .choice-dir {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .tool-tile-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .tool-tile-code {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .tool-tile-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: var(--surface-soft);
+      padding: 1px 6px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* Floating Drag Ghost */
+    .drag-ghost {
+      position: fixed;
+      z-index: 80;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.08) rotate(-3deg);
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 14px 28px rgba(24, 34, 36, 0.25);
+      border: 2px solid var(--surface);
+    }
+
+    /* =========================================================
+       6. Phase 2: Minimalist Swipe / Dual-Action Crisis Card
+       ========================================================= */
+    .crisis-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .swipe-card {
+      user-select: none;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1.5px solid #ead1cc;
+      box-shadow: var(--shadow-sm);
+      touch-action: pan-y;
+      cursor: grab;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swipe-card.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .swipe-stamp {
+      position: absolute;
+      top: 12px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 1.5px solid;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.1s ease;
+    }
+
+    .swipe-stamp.right-stamp {
+      right: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      transform: rotate(4deg);
+    }
+
+    .swipe-stamp.left-stamp {
+      left: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--ink);
+      transform: rotate(-4deg);
+    }
+
+    .crisis-prompt {
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.55;
+      margin-top: 8px;
+      color: var(--ink);
+    }
+
+    .dual-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .arcade-choice-btn {
+      min-height: 56px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-bottom: 3px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      line-height: 1.45;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .arcade-choice-btn.choice-a:hover:not(:disabled) {
+      border-color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .arcade-choice-btn.choice-b:hover:not(:disabled) {
+      border-color: #3d6b82;
+      border-bottom-color: #3d6b82;
+      background: #eef5f8;
+      transform: translateY(-2px);
+    }
+
+    .arcade-choice-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .arcade-choice-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* =========================================================
+       7. Crisp Feedback Banner & Minimal Primary Buttons
+       ========================================================= */
+    .result-banner {
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: popIn 0.22s ease;
+    }
+
+    .result-banner.is-ok {
+      background: var(--accent-soft);
+      border: 1.5px solid #b8ded3;
+      color: var(--ink);
+    }
+
+    .result-banner.is-bad {
+      background: var(--danger-soft);
+      border: 1.5px solid #ecc4bc;
+      color: var(--ink);
+    }
+
+    .result-text {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .result-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-banner.is-ok .result-title { color: #0f5c4c; }
+    .result-banner.is-bad .result-title { color: #a33728; }
+
+    .result-note {
+      font-size: 12.8px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-top: 2px;
+      line-height: 1.55;
+    }
+
+    .arcade-btn {
+      min-height: 44px;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 13.8px;
+      font-weight: 800;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--ink);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .arcade-btn:hover {
+      background: #2c3a3d;
+      transform: translateY(-1px);
+    }
+
+    .arcade-btn:active {
+      transform: translateY(1px);
+    }
+
+    .arcade-btn.green {
+      background: var(--accent);
+    }
+
+    .arcade-btn.green:hover {
+      background: var(--accent-hover);
+    }
+
+    .arcade-btn.ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    .arcade-btn.ghost:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    /* =========================================================
+       8. Start & Game Over Screens (Calm & Crisp)
+       ========================================================= */
+    .center-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding: 10px 6px;
+    }
+
+    .start-title {
+      margin: 0;
+      font-size: clamp(20px, 3.6vw, 26px);
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .start-sub {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--ink-soft);
+      max-width: 500px;
+      font-weight: 600;
+      line-height: 1.65;
+    }
+
+    .mode-picker {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 580px;
+    }
+
+    .mode-btn {
+      padding: 16px 14px;
+      border-radius: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.13s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mode-btn.arcade {
+      background: var(--accent);
+      color: #fff;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 8px 20px rgba(22, 120, 100, 0.18);
+    }
+
+    .mode-btn.arcade:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .mode-btn.chill {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    .mode-btn.chill:hover {
+      background: var(--surface);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .mode-btn:active {
+      transform: translateY(1px);
+    }
+
+    .mode-emoji { font-size: 24px; }
+    .mode-name { font-size: 15.5px; font-weight: 800; }
+    .mode-desc { font-size: 11.8px; font-weight: 600; opacity: 0.86; }
+
+    .mini-rules {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .mini-rule-pill {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 11.8px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .end-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .end-stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+    }
+
+    .end-stat-box small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .end-stat-box b {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    /* =========================================================
+       9. Visual FX Overlays (Hammer Bonk, Floating XP, Confetti)
+       ========================================================= */
+    .fx-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+    }
+
+    .hammer-fx {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: hammerSmash 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .hammer-emoji {
+      font-size: 62px;
+      filter: drop-shadow(0 6px 12px rgba(24, 34, 36, 0.22));
+      transform-origin: bottom right;
+      animation: swingDown 0.35s ease-out;
+    }
+
+    .bonk-label {
+      background: var(--danger);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 99px;
+      box-shadow: 0 6px 14px rgba(201, 74, 56, 0.28);
+      transform: rotate(-3deg);
+    }
+
+    .xp-popup {
+      position: absolute;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #bfe0d6;
+      padding: 3px 12px;
+      border-radius: 99px;
+      box-shadow: var(--shadow-sm);
+      animation: floatXp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    @keyframes swingDown {
+      0% { transform: rotate(50deg) scale(0.75); }
+      55% { transform: rotate(-28deg) scale(1.14); }
+      100% { transform: rotate(-8deg) scale(1); }
+    }
+
+    @keyframes hammerSmash {
+      0% { opacity: 0; transform: scale(0.7); }
+      20% { opacity: 1; transform: scale(1.04); }
+      80% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.1); }
+    }
+
+    @keyframes floatXp {
+      0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+      22% { opacity: 1; transform: translateY(-4px) scale(1.06); }
+      100% { opacity: 0; transform: translateY(-58px) scale(0.95); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes pulsePop {
+      0% { transform: scale(0.86); }
+      60% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .shake-stage {
+      animation: stageShake 0.35s ease;
+    }
+
+    @keyframes stageShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      68% { transform: translateX(-4px); }
+      85% { transform: translateX(4px); }
+    }
+
+    /* Animated City SVG Classes */
+    .cloud-drift-1 { animation: cloudMove 32s linear infinite; }
+    .cloud-drift-2 { animation: cloudMove 42s linear infinite reverse; }
+    @keyframes cloudMove {
+      0% { transform: translateX(-24px); }
+      50% { transform: translateX(28px); }
+      100% { transform: translateX(-24px); }
+    }
+
+    .bldg-rise {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: bldgRise 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes bldgRise {
+      0% { transform: scaleY(0.15) scaleX(1.18); opacity: 0; }
+      70% { transform: scaleY(1.06) scaleX(0.97); opacity: 1; }
+      100% { transform: scaleY(1) scaleX(1); opacity: 1; }
+    }
+
+    .beacon-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beacon 1.5s ease-in-out infinite;
+    }
+
+    @keyframes beacon {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.09); opacity: 1; }
+    }
+
+    .turbine-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spin360 4.5s linear infinite;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Confetti */
+    #confettiLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+    }
+
+    #confettiLayer i {
+      position: absolute;
+      top: -16px;
+      border-radius: 3px;
+      animation: confettiDrop 1.45s linear forwards;
+    }
+
+    @keyframes confettiDrop {
+      to { transform: translateY(108vh) rotate(680deg); opacity: 0.2; }
+    }
+
+    /* =========================================================
+       10. Clean Light Modals & Toast
+       ========================================================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 34, 36, 0.42);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-bg.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 85dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(24, 34, 36, 0.2);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .guide-tile {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .guide-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .guide-tile p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12.8px;
+      padding: 8px 18px;
+      border-radius: 99px;
+      box-shadow: 0 10px 24px rgba(24, 34, 36, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 110;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       11. Mobile & Tablet Responsive Layout
+       ========================================================= */
+    @media (max-width: 780px) {
+      .toolbox-dock {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .tool-tile:nth-child(5),
+      .tool-tile:nth-child(6),
+      .tool-tile:nth-child(7) {
+        grid-column: span 1;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .game-container {
+        padding: 8px 8px 14px;
+        gap: 8px;
+      }
+      .hud-bar {
+        padding: 7px 9px;
+        border-radius: 14px;
+      }
+      .game-logo span {
+        font-size: 14px;
+      }
+      .stat-pill {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      .city-viewport svg {
+        max-height: 190px;
+      }
+      .action-deck {
+        padding: 12px;
+        gap: 10px;
+      }
+      .mission-card {
+        padding: 12px;
+      }
+      .mission-title {
+        font-size: 15px;
+      }
+      .clue-chip {
+        font-size: 11.2px;
+        padding: 3px 8px;
+      }
+      .speech-bubble {
+        font-size: 12.6px;
+        padding: 7px 10px;
+      }
+      .toolbox-dock {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .tool-tile:last-child {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 12px;
+      }
+      .tool-tile {
+        padding: 8px 4px;
+      }
+      .tool-tile-icon { font-size: 19px; }
+      .tool-tile-code { font-size: 11px; }
+      .dual-choices, .mode-picker {
+        grid-template-columns: 1fr;
+      }
+      .dispatch-grid {
+        grid-template-columns: 1fr;
+      }
+      .arcade-choice-btn {
+        min-height: 50px;
+        font-size: 13px;
+      }
+      .result-banner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .arcade-btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    /* V2: compact city indicators and learning report */
+    .city-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border)}
+    .city-metrics[hidden]{display:none}
+    .metric {min-width:0;font-size:11px;font-weight:700;color:var(--ink-soft)}
+    .metric-head {display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:5px}
+    .metric-head b{color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+    .metric-track{height:5px;border-radius:20px;background:#e8e9e3;overflow:hidden}
+    .metric-track i{height:100%;display:block;border-radius:20px;transition:width .25s ease;background:var(--accent)}
+    .metric-track i.risk{background:var(--warn)}
+    .metric-track i.low{background:var(--danger)}
+    .context-note{font-size:12px;line-height:1.6;color:var(--ink-soft);padding:7px 10px;background:var(--surface-soft);border-radius:8px;border-right:3px solid var(--warn)}
+    .choice-stack{display:grid;gap:8px}
+    .choice-stack button{min-height:48px;text-align:right;justify-content:flex-start;font-weight:700}
+    .choice-stack .choice-dir{min-width:24px;text-align:center}
+    .result-banner.is-partial{background:var(--warn-soft);border:1px solid #ecd09c}
+    .impact-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11px}
+    .impact-chip{background:#fff;border:1px solid var(--border);border-radius:7px;padding:2px 7px;font-weight:700}
+    .learning-report{width:100%;text-align:right;border:1px solid var(--border);border-radius:14px;padding:14px;background:var(--surface);display:grid;gap:12px}
+    .learning-report h3{margin:0;font-size:15px}.learning-report p{margin:0;font-size:12px;color:var(--ink-soft);line-height:1.7}
+    .report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .report-summary .end-stat-box{text-align:center}.report-summary .end-stat-box b{font-size:18px}
+    .report-row{display:grid;grid-template-columns:minmax(83px,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:8px;align-items:center;font-size:11px}
+    .report-row strong{font-size:11.5px}.report-cell{min-width:0}.report-cell span{display:block;color:var(--ink-soft);font-size:10px;margin-bottom:3px}
+    .report-row .metric-track{height:7px}.report-row .decision-bar{background:#367588}
+    .report-tips{margin:0;padding-right:19px;font-size:12.5px;line-height:1.85}
+    .report-history{width:100%;max-width:580px;text-align:right;font-size:12px;color:var(--ink-soft)}
+    details summary{cursor:pointer;font-weight:800;padding:6px 0}.history-line{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding:6px 0}
+    .history-line button{font-size:12px;color:var(--accent);text-decoration:underline}
+    .review-line{padding:8px 0;border-top:1px solid var(--border);font-size:12px;line-height:1.65}
+    .review-line b{display:block}.report-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%;justify-content:center}
+    @media(max-width:560px){.city-metrics{gap:7px;padding:8px}.metric{font-size:10px}.metric-head{display:block}.metric-head b{display:block}.report-row{gap:5px}.learning-report{padding:10px}.report-actions .arcade-btn{width:auto;flex:1 1 43%}}
+    @media print{body{background:white}.hud-bar,.city-viewport,.city-metrics,.timer-rail,.report-actions,#confettiLayer,.toast,.modal-bg{display:none!important}.game-container,.stage-wrap,.action-deck{display:block;max-width:none;min-height:0;border:0;box-shadow:none;padding:0}.learning-report{border:0}.review-line,.report-row{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <!-- Top Arcade HUD -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <div class="game-logo">
+          <div class="logo-badge" aria-hidden="true">⚒️</div>
+          <span>فراتر از چکش <small style="color:var(--ink-muted)">۲</small></span>
+        </div>
+        <div class="stat-pill score-pill" title="امتیاز">⭐ <span id="hudScore">۰</span></div>
+        <div class="stat-pill" id="heartsPill" title="جان باقی‌مانده">
+          <span class="hearts-row" id="hudHearts">❤️❤️❤️</span>
+        </div>
+        <div class="stat-pill combo-pill" id="comboPill" style="display:none">🔥 ×<span id="hudCombo">۲</span></div>
+      </div>
+
+      <div class="hud-right">
+        <button class="pmo-btn" id="pmoBtn" type="button" style="display:none" title="کمک از PMO (کلید P)">📞 PMO (<span id="pmoCount">۱</span>)</button>
+        <button class="hud-btn" id="guideBtn" type="button" title="راهنمای ابزارها" aria-label="راهنمای ابزارها">📖</button>
+        <button class="hud-btn" id="soundBtn" type="button" title="صدا" aria-label="تغییر وضعیت صدا">🔊</button>
+        <button class="hud-btn" id="homeBtn" type="button" title="منوی اصلی" aria-label="بازگشت به منوی اصلی">🏠</button>
+      </div>
+    </header>
+
+    <!-- Main Visual Game Stage -->
+    <main class="stage-wrap" id="stageWrap">
+      <!-- Live Animated City View -->
+      <section class="city-viewport">
+        <div class="city-bar">
+          <span class="city-tag" id="cityCounter">🏙️ ۰ از ۹ واحد</span>
+          <span class="city-tag" id="bestScoreTag">🏆 رکورد: ۰</span>
+        </div>
+        <svg id="citySvg" viewBox="0 0 720 270" role="img" aria-label="نمای زنده شهر سازمانی شما"></svg>
+        <div class="fx-overlay" id="fxOverlay"></div>
+      </section>
+
+      <section id="cityMetrics" class="city-metrics" hidden aria-label="شاخص‌های شهر"></section>
+      <!-- Timer Bar (Active in Arcade Mode) -->
+      <div class="timer-rail" id="timerRail" style="display:none">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+
+      <!-- Dynamic Gameplay Deck -->
+      <section class="action-deck" id="actionDeck" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Confetti Layer -->
+  <div id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Quick Tool Reference Modal -->
+  <div class="modal-bg" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="guideHeading">🧰 راهنمای سریع ۷ ابزار OMIMO</h2>
+        <button class="hud-btn" id="closeGuideBtn" type="button" aria-label="بستن">✕</button>
+      </div>
+      <div class="modal-body" id="guideGrid"></div>
+      <div class="modal-foot">
+        <button class="arcade-btn green" id="okGuideBtn" type="button">حله، بزن بریم!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. Compact, Punchy Game Content (OMIMO Core)
+         ========================================================= */
+      const TOOLS = [
+        {
+          id: 0, code: 'P1', full: 'P1.express', tag: 'وظیفه فردی', icon: '📋',
+          accent: '#167864',
+          hint: 'کار فردی کوتاه یا تکرارشونده که نیازی به تیم پروژه ندارد.'
+        },
+        {
+          id: 1, code: 'micro.P3', full: 'micro.P3.express', tag: 'پروژه کوچک', icon: '⚡',
+          accent: '#367588',
+          hint: 'پروژه موقت با تیم کوچک؛ نیاز به هماهنگی سبک بدون بوروکراسی.'
+        },
+        {
+          id: 2, code: 'P3', full: 'P3.express', tag: 'پروژه کامل', icon: '🏗️',
+          accent: '#3f5f8a',
+          hint: 'پروژه بزرگ چندتیمی با پیمانکاران و وابستگی‌های فنی زیاد.'
+        },
+        {
+          id: 3, code: 'P4', full: 'P4.express', tag: 'طرح', icon: '🧩',
+          accent: '#6d5c8c',
+          hint: 'چند پروژه و اقدام مکمل برای ایجاد و پایدارسازی یک پیامد مشترک.'
+        },
+        {
+          id: 4, code: 'P5', full: 'P5.express', tag: 'پورتفولیو', icon: '⚖️',
+          accent: '#c4832c',
+          hint: 'انتخاب، اولویت‌بندی و توازن مستمر بین پیشنهادها با بودجه محدود.'
+        },
+        {
+          id: 5, code: 'عملیات', full: 'مدیریت عملیات', tag: 'کار مستمر', icon: '⚙️',
+          accent: '#5c6b73',
+          hint: 'فعالیت همیشگی و بی‌پایان اداره کسب‌وکار مثل نگهداری و تولید.'
+        },
+        {
+          id: 6, code: 'تحلیل', full: 'تحلیل مسئله', tag: 'هدف کلان', icon: '🧭',
+          accent: '#b55656',
+          hint: 'فقط هدف مطلوب مشخص است؛ پیش از پروژه‌سازی باید ریشه و گزینه‌ها را شناخت.'
+        }
+      ];
+
+      const MISSIONS = [
+        {
+          id: 0, art: 0, title: 'گزارش ماهانه فروش', building: 'دفتر فروش', icon: '📊',
+          chips: ['👤 ۱ کارشناس', '⏱ ۳ ساعت', '📅 پنجم هر ماه'],
+          line: 'استخراج آمار فروش از سیستم و ارسال طبق الگوی آماده؛ بدون نیاز به هماهنگی تیمی.',
+          toolId: 0,
+          toolWin: 'دقیقاً! کار فردی کوتاه با موعد مشخص «وظیفه» است نه پروژه → P1.express',
+          pmoHint: 'تفاوت میان درمانِ علامت با بازبینی اضافه و حذفِ ریشه‌ای علت اتلاف را بسنج.',
+          crisis: {
+            prompt: 'هر ماه ۲ ساعت صرف رفع خطای فرمت فایل خروجی می‌شود. مدیر فروش بازبینی دوتایی پیشنهاد داده. چه می‌کنی؟',
+            good: 'اصلاح الگوی استخراج در سیستم برای حذف ریشه‌ای خطا',
+            bad: 'تنظیم چک‌لیست کنترل دوتایی پیش از ارسال گزارش ماهانه',
+            winMsg: 'عالی! به‌جای رسمی کردن دوباره‌کاری، منشأ خطا را از ریشه حذف کردی.',
+            failMsg: 'تله درمان علامت! کنترل دوتایی منظم به‌نظر می‌رسد اما اتلاف ماهانه را دست‌نخورده می‌گذارد.'
+          }
+        },
+        {
+          id: 1, art: 3, title: 'به‌روزرسانی تعرفه سایت', building: 'واحد محتوا', icon: '📝',
+          chips: ['👤 ۱ کارشناس وب', '⏱ ۹۰ دقیقه', '📌 جدول مصوب'],
+          line: 'اعمال جدول قیمت‌های مصوب مالی در صفحات وب‌سایت؛ بدون نیاز به تشکیل تیم.',
+          toolId: 0,
+          toolWin: 'درسته! یک اقدام فردیِ مشخص و مستقل با P1.express ساده و دقیق مدیریت می‌شود.',
+          pmoHint: 'موازی‌کاری روی کارهای «فوری» معمولاً هم کیفیت را پایین می‌آورد و هم تحویل نهایی را کند می‌کند.',
+          crisis: {
+            prompt: 'وسط کار، دو ایمیل دیگر با برچسب «فوری» از مدیران می‌رسد. بهترین شیوه مدیریت این سه کار چیست؟',
+            good: 'ارزیابی موعد واقعی هر سه و انجام ترتیبی بر پایه ظرفیت',
+            bad: 'شروع هم‌زمان هر سه تا پیشرفت اولیه به همه مدیران گزارش شود',
+            winMsg: 'هوشمندانه! تمرکز ترتیبی و شفافیت روی موعد واقعی، کیفیت و سرعت کل را بالا می‌برد.',
+            failMsg: 'تله موازی‌کاری نمایشی! شروع هم‌زمان فقط گزارش پیشرفت می‌سازد ولی زمان تحویل هر سه را عقب می‌اندازد.'
+          }
+        },
+        {
+          id: 2, art: 1, title: 'جشن سالگرد شرکت', building: 'تالار جشن', icon: '🎉',
+          chips: ['👥 تیم ۴ نفره', '⏳ ۴ هفته', '🎯 ۱۵۰ مهمان'],
+          line: 'تدارک مکان، پذیرایی و برنامه مراسم؛ پس از تسویه نهایی پرونده بسته می‌شود.',
+          toolId: 1,
+          toolWin: 'آفرین! کار موقت با تیم کوچک، ابزار سبک micro.P3.express را می‌طلبد.',
+          pmoHint: 'کفایت بودجه به‌تنهایی کافی نیست؛ ظرفیت مکان، تجربه مهمان و تأیید حامی را همزمان ببین.',
+          crisis: {
+            prompt: 'یک هفته مانده به مراسم، فهرست مهمان‌ها ۳۰٪ بیشتر شده و ذخیره بودجه کفاف پذیرایی اضافه را می‌دهد.',
+            good: 'بازنگری مشترک ظرفیت، هزینه و برنامه با حامی پیش از اقدام',
+            bad: 'تأمین هزینه از ذخیره بودجه و هماهنگی مستقیم با پیمانکار پذیرایی',
+            winMsg: 'تصمیم دقیق! چهار دغدغه حامی، مهمان، اجرا و مدیریت همزمان بازبینی شدند.',
+            failMsg: 'تله نگاه تک‌بعدی! ذخیره بودجه مشکل کمبود ظرفیت سالن و تغییر تعهدات را بدون هماهنگی حامی حل نمی‌کند.'
+          }
+        },
+        {
+          id: 3, art: 3, title: 'اپلیکیشن مشتریان', building: 'استودیو اپ', icon: '📱',
+          chips: ['👥 تیم ۵ نفره', '🔄 نسخه دوهفته‌ای', '🧪 بازخورد بازار'],
+          line: 'ساخت نسخه اولیه اپ برای مشتریان؛ قابلیت‌های بعدی بر اساس واکنش کاربران شکل می‌گیرد.',
+          toolId: 1,
+          toolWin: 'درسته! تیم کوچک همراه با کشف تدریجی → micro.P3.express با رویکرد تطبیقی.',
+          pmoHint: 'در ارزیابی محصول، «رفتار واقعی» کاربر از «امتیاز نظرسنجی» معیار معتبرتری است.',
+          crisis: {
+            prompt: 'نظرسنجی نسخه اول امتیاز ۴.۶ گرفته، اما آمار مصرف نشان می‌دهد ۸۵٪ فقط از یک قابلیت استفاده می‌کنند.',
+            good: 'بازچینی اولویت قابلیت‌های نسخه بعد بر مبنای رفتار مصرف',
+            bad: 'تکمیل نقشه راه مصوب با تکیه بر رضایت بالای نظرسنجی',
+            winMsg: 'دقیقاً! شواهد رفتاری واقعی، مسیر خلق ارزش را دقیق‌تر از رضایت اعلام‌شده نشان می‌دهد.',
+            failMsg: 'تله رضایت ظاهری! تداوم نقشه راه قبلی بدون توجه به آمار مصرف، تیم را درگیر امکانات کم‌ارزش می‌کند.'
+          }
+        },
+        {
+          id: 4, art: 0, title: 'سامانه رزرو اتاق جلسه', building: 'دفتر هوشمند', icon: '🗓️',
+          chips: ['👥 ۳ همکار', '⏳ ۳ هفته', '🎯 استقرار داخلی'],
+          line: 'راه‌اندازی یک ابزار آماده و آموزش کوتاه برای رزرو اتاق‌های ساختمان مرکزی.',
+          toolId: 1,
+          toolWin: 'عالی! کار موقت کوچک نیازی به ساختار سنگین ندارد → micro.P3.express',
+          pmoHint: 'خواسته‌های به‌ظاهر کوچکِ وسط کار، اغلب پروژه‌های سبک را از زمان‌بندی و تمرکز خارج می‌کنند.',
+          crisis: {
+            prompt: 'واحد مالی گزارش مصرف اتاق‌ها را می‌خواهد؛ برآورد اولیه ۴ روز است. نسخه پایه موعد قطعی دارد و ارزش گزارش هنوز سنجیده نشده است.',
+            good: 'سنجش ارزش و اثر تغییر با حامی؛ در صورت نبود توجیه، تحویل نسخه پایه و انتقال نیاز',
+            bad: 'گنجاندن گزارش در همین نسخه برای افزایش ارزش و همراهی مالی',
+            winMsg: 'آفرین! کنترل دامنه در پروژه کوچک، تحویل به‌موقع هسته اصلی را تضمین کرد.',
+            failMsg: 'تله خزش دامنه! پذیرش تغییرات «فقط چندروزه» در میانه کار سبک، زنجیره‌ای از تأخیرها می‌سازد.'
+          }
+        },
+        {
+          id: 5, art: 2, title: 'احداث خط تولید جدید', building: 'کارخانه', icon: '🏭',
+          chips: ['🏗️ چند پیمانکار', '⏳ ۱۸ ماه', '📐 مشخصات پایدار'],
+          line: 'طراحی، ساختمان، خرید و نصب تجهیزات با وابستگی‌های فنی متعدد میان تیم‌ها.',
+          toolId: 2,
+          toolWin: 'بی‌نقص! پروژه بزرگ چندتیمی با ساختار خروجی‌محور P3.express مهار می‌شود.',
+          pmoHint: 'افزودن ذخیره زمانی بدون تحلیل خروجی‌های وابسته، ریسک را مدیریت نمی‌کند بلکه پنهان می‌کند.',
+          crisis: {
+            prompt: 'تأمین‌کننده اعلام کرده احتمال ۴۰٪ هست که دستگاه اصلی با دو ماه تأخیر برسد. اقدام مناسب‌تر چیست؟',
+            good: 'تعیین مسئول ریسک، بررسی خروجی‌های وابسته و طراحی برنامه پاسخ',
+            bad: 'افزودن دو ماه ذخیره احتیاطی به برنامه و پیگیری تا قطعی شدن خبر',
+            winMsg: 'استادانه! مدیریت پیش‌دستانه ریسک و بررسی اثر روی خروجی‌ها، مسیر بحرانی را نجات داد.',
+            failMsg: 'تله بافر انفعالی! انتظار تا قطعی شدن تأخیر، فرصت اقدامات جبرانی و تغییر توالی کار را می‌سوزاند.'
+          }
+        },
+        {
+          id: 6, art: 5, title: 'مهاجرت دیتاسنتر سازمانی', building: 'دیتاسنتر', icon: '🖥️',
+          chips: ['🏗️ ۴ تیم تخصصی', '⏳ ۹ ماه', '🔗 وابستگی حساس'],
+          line: 'انتقال کامل سرورها و شبکه‌های مالی به مرکز داده جدید با هماهنگی چهار تیم.',
+          toolId: 2,
+          toolWin: 'دقیقاً! هماهنگی چندتیمی و وابستگی‌های حساس قلمرو P3.express است.',
+          pmoHint: 'تلفیق فهرست فعالیت‌های مجزا معمولاً شکاف‌های تحویل بین تیم‌ها را از قلم می‌اندازد.',
+          crisis: {
+            prompt: 'چهار تیم فنی آماده‌اند برنامه اجرایی را بنویسند. کدام نقطه شروع هماهنگی مطمئن‌تری می‌سازد؟',
+            good: 'ترسیم نقشه خروجی‌های کلیدی و وابستگی میان تیم‌ها پیش از زمان‌بندی',
+            bad: 'تدوین برنامه تفصیلی فعالیت‌های هر تیم و تلفیق آن‌ها در جدول کل',
+            winMsg: 'دقیقاً! Deliverables Map ستون فقرات هماهنگی واقعی بین تیم‌های مستقل است.',
+            failMsg: 'تله فعالیت‌محوری! تجمیع جدول کارهای جداگانه، خروجی‌های مرزی و وابستگی‌های پنهان را آشکار نمی‌کند.'
+          }
+        },
+        {
+          id: 7, art: 6, title: 'ساخت انبار مکانیزه', building: 'انبار مرکزی', icon: '📦',
+          chips: ['🏗️ ۳ پیمانکار', '⏳ ۱۴ ماه', '📐 استاندارد معین'],
+          line: 'احداث سوله هوشمند، قفسه‌بندی و استقرار نرم‌افزار انبار با پیمانکاران مجزا.',
+          toolId: 2,
+          toolWin: 'آفرین! یک پروژه چندپیمانکاره با خروجی معین و وابستگی‌های دقیق → P3.express',
+          pmoHint: 'جلسه هماهنگی بیشتر، جایگزین تعریف شفافِ «مرز خروجی و معیار پذیرش» نمی‌شود.',
+          crisis: {
+            prompt: 'میان تیم برق و نرم‌افزار درباره مسئولیت تست سنسورها ابهام پیش آمده و تنش بالا رفته است.',
+            good: 'بازنگری تعریف خروجی مرزی و ثبت معیار پذیرش مشترک دو تیم',
+            bad: 'برگزاری جلسات هماهنگی هفتگی مشترک تا پایان فاز نصب و تست',
+            winMsg: 'عالی! شفاف‌سازی مرز خروجی و معیار پذیرش، ریشه اختلاف فنی را برطرف کرد.',
+            failMsg: 'تله جلسه‌زدگی! بدون تعریف روشن تحویل‌دادنی‌ها، جلسات هفتگی فقط تنش را تکرار می‌کنند.'
+          }
+        },
+        {
+          id: 8, art: 8, title: 'طرح تحول بهره‌وری انرژی', building: 'نیروگاه سبز', icon: '🌿',
+          chips: ['🧩 ۳ پروژه مرتبط', '🎓 تغییر رویه‌ها', '🎯 کاهش پایدار'],
+          line: 'اصلاح کوره‌ها، پایش هوشمند و آموزش اپراتورها برای تثبیت صرفه‌جویی انرژی.',
+          toolId: 3,
+          toolWin: 'ضربه استادانه! هم‌افزایی چند پروژه و تغییر سازمانی برای پیامد مشترک → P4.express',
+          pmoHint: 'در سطح طرح، ملاک خاتمه «پایداری پیامد واقعی» است نه صرفاً تحویل فنی تجهیزات.',
+          crisis: {
+            prompt: 'همه تجهیزات نصب و تحویل تولید شده، اما صرفه‌جویی انرژی هنوز در شیفت شب پایدار نشده است.',
+            good: 'ادامه هدایت طرح تا رفع موانع شیفت شب و تثبیت کامل پیامد',
+            bad: 'بستن رسمی طرح و واگذاری پایش صرفه‌جویی به KPI واحد تولید',
+            winMsg: 'بی‌نظیر! تا پیامد واقعی پایدار نشود، مأموریت طرح تمام نشده است.',
+            failMsg: 'تله خروجی‌زدگی! واگذاری صوری به KPI تولید پیش از پایداری نتیجه، منافع طرح را نیمه‌کاره رها می‌کند.'
+          }
+        },
+        {
+          id: 9, art: 3, title: 'تحول تجربه دیجیتال مشتری', building: 'مرکز تجربه', icon: '✨',
+          chips: ['🧩 وب + CRM + ارسال', '👥 چند واحد', '🎯 رشد وفاداری'],
+          line: 'هم‌افزایی پروژه‌های فناوری، بازطراحی لجستیک و آموزش پشتیبانی برای ارتقای تجربه مشتری.',
+          toolId: 3,
+          toolWin: 'دقیقاً! چند پروژه به‌هم‌پیوسته برای خلق یک پیامد تجاری واحد یعنی P4.express.',
+          pmoHint: 'عرضه زودترِ یک جزءِ ناهماهنگ، وقتی حلقه مکمل آن آماده نیست، می‌تواند پیامد کل را تخریب کند.',
+          crisis: {
+            prompt: 'وب‌سایت جلوتر است اما لجستیک عقب افتاده؛ وعده اصلی عرضه، تحویل سریع سفارش است و فعلاً لجستیک آماده آن نیست.',
+            good: 'هم‌ترازی زمان عرضه با سناریوی یکپارچه تحقق پیامد مشتری',
+            bad: 'رونمایی زودتر وب‌سایت برای کسب ارزش اولیه و کاهش ریسک تأخیر',
+            winMsg: 'فوق‌العاده! نگاه سرتاسری طرح مانع وعده‌ای شد که لجستیک هنوز توان تحویلش را ندارد.',
+            failMsg: 'تله بهینه‌سازی جزیره‌ای! رونمایی ناهماهنگ، تجربه مشتری را می‌شکند و اعتماد را کاهش می‌دهد.'
+          }
+        },
+        {
+          id: 10, art: 5, title: 'انتخاب از ۲۵ پیشنهاد', building: 'برج سرمایه', icon: '🏛️',
+          chips: ['💼 ۲۵ پیشنهاد', '💰 منابع محدود', '📊 تصمیم‌گیری مستمر'],
+          line: 'ظرفیت اجرای همه ایده‌ها نیست؛ هیئت‌مدیره باید مدام تصمیم بگیرد چه چیز شروع، تغییر یا متوقف شود.',
+          toolId: 4,
+          toolWin: 'آفرین! انتخاب، اولویت‌بندی و توازن مستمر سرمایه‌گذاری‌ها قلمرو P5.express است.',
+          pmoHint: 'درصد پیشرفت گذشته و هزینه صرف‌شده برنمی‌گردد؛ تصمیم درست فقط به آینده نگاه می‌کند.',
+          crisis: {
+            prompt: 'پروژه‌ای ۷۵٪ پیشرفت دارد و تیم می‌گوید با بودجه کم تمام می‌شود، اما تغییر بازار توجیهش را از بین برده.',
+            good: 'ارزیابی منافع آتی در برابر هزینه باقی‌مانده برای تغییر یا لغو',
+            bad: 'تکمیل ۲۵٪ نهایی برای بهره‌برداری حداقلی از سرمایه صرف‌شده',
+            winMsg: 'شجاعت مدیریتی! از تله وسوسه‌کننده «هزینه غرق‌شده» با منطق پورتفولیو عبور کردی.',
+            failMsg: 'تله هزینه غرق‌شده! خرج ۲۵٪ اضافه و زمان تیم روی مسیر بی‌توجیه، فرصت پروژه‌های ارزشمند را می‌سوزاند.'
+          }
+        },
+        {
+          id: 11, art: 7, title: 'تخصیص بودجه نوآوری', building: 'صندوق رشد', icon: '⚖️',
+          chips: ['💼 ۱۸ طرح رقیب', '📊 ریسک و بازده', '🔁 چرخه فصلی'],
+          line: 'چینش ترکیب بهینه میان طرح‌های ایمنی، توسعه محصول و کاهش هزینه با سقف بودجه مشخص.',
+          toolId: 4,
+          toolWin: 'درسته! توازن سبد سرمایه‌گذاری‌ها میان دسته‌های مختلف ارزش کار P5.express است.',
+          pmoHint: 'مرتب‌سازی صرف بر اساس سود مطلق (NPV)، کارایی سرمایه و توازن ریسک سبد را نادیده می‌گیرد.',
+          crisis: {
+            prompt: 'پیشنهاد شده همه ۱۸ طرح صرفاً بر اساس بالاترین سود ریالی (NPV) مرتب شوند و تا سقف بودجه انتخاب گردند.',
+            good: 'سنجش نسبت منافع به سرمایه همراه با توازن ریسک و دسته‌های ارزش',
+            bad: 'اولویت‌بندی شفاف بر مبنای بیشترین سود خالص ریالی تا سقف بودجه',
+            winMsg: 'استادانه! ترکیب توجیه مطلق، نسبت بازده به سرمایه و توازن سبد، انتخاب بهینه می‌سازد.',
+            failMsg: 'تله سود مطلق! یک طرح عظیم با NPV بالا ممکن است کل بودجه را ببلعد و طرح‌های پربازده‌تر و حیاتی را حذف کند.'
+          }
+        },
+        {
+          id: 12, art: 6, title: 'نگهداری دوره‌ای دستگاه‌ها', building: 'واحد فنی', icon: '🔧',
+          chips: ['🔁 سرویس منظم', '♾️ مسئولیت دائمی', '🏭 پایداری تولید'],
+          line: 'بازدید، روان‌کاری و سرویس همیشگی ماشین‌آلات برای تداوم خط تولید بدون توقف.',
+          toolId: 5,
+          toolWin: 'کاملاً درسته! این چرخه پایان‌ناپذیر «مدیریت عملیات» است نه پروژه.',
+          pmoHint: 'تکرار بیشترِ همان برنامه فعلی روی همه دستگاه‌ها، علت فنی خرابی‌ها را درمان نمی‌کند.',
+          crisis: {
+            prompt: 'برنامه سرویس ۱۰۰٪ انجام می‌شود، اما توقف‌ها کم نشده. سرپرست پیشنهاد سرویس دوهفته‌ای به‌جای ماهانه داده.',
+            good: 'تحلیل الگوی خرابی هر تجهیز و اصلاح دستورالعمل و تناوب اختصاصی',
+            bad: 'کوتاه کردن دوره سرویس کل خط برای بالا بردن ضریب اطمینان تولید',
+            winMsg: 'درست زدی به هدف! اصلاح هدفمند دستورالعمل هم خرابی و هم هزینه بی‌مورد را کم کرد.',
+            failMsg: 'تله کار بیشتر! سرویس دوهفته‌ایِ دستگاه‌های سالم منابع فنی را هدر می‌دهد و ریشه خرابی را حل نمی‌کند.'
+          }
+        },
+        {
+          id: 13, art: 0, title: 'پشتیبانی ۲۴ ساعته مشتری', building: 'مرکز تماس', icon: '🎧',
+          chips: ['♾️ جریان همیشگی', '📞 تیکت روزانه', '🎯 سطح خدمت'],
+          line: 'پاسخ‌گویی مستمر به تماس‌ها، رفع اشکالات کاربران و حفظ کیفیت خدمت توافق‌شده.',
+          toolId: 5,
+          toolWin: 'آفرین! اداره مستمر خدمت به مشتریان بخشی از «مدیریت عملیات» سازمان است.',
+          pmoHint: 'شاخصی که فقط سرعت بستن تیکت را تشویق کند، می‌تواند باعث بازگشت مکرر مشتریان ناراضی شود.',
+          crisis: {
+            prompt: 'مدیر عملیات می‌خواهد شاخص پاداش ماهانه تیم پشتیبانی را تعیین کند. کدام معیار رفتار درست‌تری می‌سازد؟',
+            good: 'ترکیب حل مسئله در تماس اول، زمان انتظار و هزینه هر پرونده',
+            bad: 'تعداد تیکت‌های بسته‌شده به ازای هر نفر و میانگین سرعت پاسخ',
+            winMsg: 'عالی! سنجش کیفیت نتیجه واقعی در کنار کارایی، قطب‌نمای واقعی عملیات است.',
+            failMsg: 'تله شاخصِ شلوغی! پاداش به تعداد تیکت بسته، کارشناسان را به بستن شتاب‌زده و تماس‌های تکراری سوق می‌دهد.'
+          }
+        },
+        {
+          id: 14, art: 4, title: 'کاهش ۲۰٪ مصرف انرژی', building: 'لابراتوار انرژی', icon: '⚡',
+          chips: ['🎯 هدف ۲ ساله', '❓ علت بررسی‌نشده', '🔎 پیش از تصویب'],
+          line: 'مدیرعامل ۲۰٪ صرفه‌جویی می‌خواهد، اما هنوز علت مصرف بالا و گزینه‌های ممکن بررسی نشده.',
+          toolId: 6,
+          toolWin: 'دقیقاً! پیش از کلنگ زدن هر پروژه، باید «مسئله و گزینه‌ها» عمیق تحلیل شوند.',
+          pmoHint: 'همه اجزای یک راه‌حل الزاماً نباید در قالب «پروژه» تعریف شوند؛ هر جزء ابزار خودش را می‌خواهد.',
+          crisis: {
+            prompt: 'بررسی اولیه نشان داد نیمی از صرفه‌جویی با اصلاح رویه شیفت‌ها و نیمی با تعویض مشعل‌هاست.',
+            good: 'اجرای ترکیب اقدامات عملیاتی و پروژه متناسب با هزینه و پایداری',
+            bad: 'تجمیع همه اقدامات در یک پروژه واحد برای پاسخ‌گویی متمرکز',
+            winMsg: 'مینیمالیست واقعی! برای هر بخش فقط ابزار متناسب با ماهیت خودش را به کار گرفتی.',
+            failMsg: 'تله پروژه‌سازی! قالب پروژه برای اصلاح رویه عملیاتی فقط سربار می‌سازد و تداوم آن را شکننده می‌کند.'
+          }
+        },
+        {
+          id: 15, art: 7, title: 'دو برابر کردن سهم بازار', building: 'مرکز بازار', icon: '📈',
+          chips: ['🎯 ۱۰٪ به ۲۰٪', '⏳ افق ۳ ساله', '❓ اهرم نامشخص'],
+          line: 'فروش شعبه جدید و تولید ظرفیت بیشتر می‌خواهد؛ هنوز اثربخش‌ترین مسیر رشد اثبات نشده.',
+          toolId: 6,
+          toolWin: 'عالی! این یک هدف راهبردی است؛ اول باید فرضیه‌ها را در «تحلیل مسئله» سنجید.',
+          pmoHint: 'یافته پژوهشی جدید باید منجر به بازنگری و هرس گزینه‌های ضعیف شود، نه صرفاً انباشتن بودجه جدید.',
+          crisis: {
+            prompt: 'تیم فروش و تولید هر دو طرح قوی دارند، اما پژوهش مشتری نشان داد خدمات پس از فروش عامل اصلی خرید است.',
+            good: 'بازنگری راه‌حل‌های اولیه و بازطراحی گزینه‌ها حول تقویت خدمات',
+            bad: 'حفظ هر دو طرح مصوب و افزودن بودجه مکمل برای خدمات پس از فروش',
+            winMsg: 'فوق‌العاده! انطباق واقعی یعنی بازبینی فرضیه‌های قبلی به نفع شواهد تازه.',
+            failMsg: 'تله انباشت گزینه‌ها! اضافه کردن بودجه جدید بدون کنار گذاشتن طرح‌های کم‌اثر، منابع سازمان را می‌بلعد.'
+          }
+        }
+      ];
+
+      const TWISTS = [
+        {
+          title: 'شوک بودجه ۲۰٪!', icon: '💸',
+          prompt: 'بودجه سالانه ۲۰٪ کاهش یافت. مدیر مالی پیشنهاد کاهش ۲۰٪ یکنواخت برای حفظ عدالت بین واحدها را داده.',
+          good: 'بازنگری سبد و توقف یا تعویق طرح‌های کم‌اثرتر برای حفظ طرح‌های کلیدی',
+          bad: 'تعدیل ۲۰ درصدی بودجه همه طرح‌ها برای حفظ تعادل و تداوم کار تیم‌ها',
+          winMsg: 'دقیقاً! برش یکنواخت همه طرح‌ها را نیمه‌جان می‌کند؛ اولویت‌بندی سبد ارزش واقعی را نجات داد.',
+          failMsg: 'تله عدالت ظاهری! کاهش یکنواخت باعث می‌شود پروژه‌های حیاتی هم با کمبود بودجه زمین‌گیر شوند.'
+        },
+        {
+          title: 'ایده داغ هیئت‌مدیره!', icon: '📣',
+          prompt: 'پیشنهاد تازه‌ای مطرح شده و درخواست شده برای حفظ شتاب، همین هفته پروژه تعریف و تیم‌سازی شود.',
+          good: 'تخصیص زمان کوتاه برای تحلیل مسئله و مقایسه گزینه‌ها پیش از تصویب',
+          bad: 'تشکیل تیم پروژه اولیه تا بررسی گزینه‌ها در قالب ساختار رسمی پیش برود',
+          winMsg: 'آفرین! شفاف‌سازی مسئله پیش از تیم‌سازی، جلوی حرکت پرشتاب در مسیر اشتباه را گرفت.',
+          failMsg: 'تله چکش! تشکیل تیم پروژه پیش از اثبات مسئله، انگیزه سیاسی برای ادامه یک فرضیه ضعیف می‌سازد.'
+        },
+        {
+          title: 'استانداردسازی فرم‌ها!', icon: '📑',
+          prompt: 'واحد تضمین کیفیت می‌خواهد الگوی مستندات ۱۵ صفحه‌ای پروژه‌های بزرگ را روی یک کار سبک ۳ هفته‌ای اعمال کند.',
+          good: 'متناسب‌سازی مستندات به خلاصه یک‌صفحه‌ای هم‌تراز با مقیاس و ریسک کار',
+          bad: 'اجرای الگوی یکپارچه سازمان جهت حفظ انضباط و قابلیت ممیزی یکسان',
+          winMsg: 'مینیمالیست واقعی! انضباط مدیریتی یعنی ابزار متناسب با اندازه کار، نه یکسان‌سازی کور.',
+          failMsg: 'تله بوروکراسی! اعمال سربار پروژه‌های عظیم روی کار سبک، کل سرعت و ارزش آن را می‌بلعد.'
+        },
+        {
+          title: 'گلوگاه متخصص کلیدی!', icon: '🚧',
+          prompt: 'دو پروژه فعال هم‌زمان به تنها معمار داده سازمان نیاز دارند و هر دو مدیر پروژه گزارش بحران داده‌اند.',
+          good: 'تعیین اولویت تخصیص در سطح سبد پروژه‌ها و تمرکز مرحله‌ای متخصص',
+          bad: 'تقسیم متعادل زمان متخصص به نسبت ۵۰-۵۰ تا هیچ پروژه‌ای متوقف نشود',
+          winMsg: 'هوشمندانه! تمرکز اولویت‌دار مانع افت بهره‌وری و تأخیر هم‌زمان هر دو پروژه شد.',
+          failMsg: 'تله تقسیم ۵۰-۵۰! جابه‌جایی مداوم ذهن (Context Switching) بهره‌وری متخصص را می‌سوزاند.'
+        },
+        {
+          title: 'خروجی تحویل‌شده ولی کم‌استفاده!', icon: '🎯',
+          prompt: 'سامانه جدید طبق همه مشخصات فنی و سر وقت تحویل شده، اما فقط ۱۸٪ کارکنان در کار روزمره از آن استفاده می‌کنند.',
+          good: 'بررسی موانع پذیرش سازمانی و اجرای اقدامات اصلاحی پیش از بستن کار',
+          bad: 'تأیید اتمام پروژه بر پایه قرارداد فنی و ارجاع فرهنگ‌سازی به منابع انسانی',
+          winMsg: 'عالی! خروجیِ بدون پذیرش واقعی، ارزشی برای سازمان خلق نمی‌کند.',
+          failMsg: 'تله موفقیت روی کاغذ! بستن کار با ۱۸٪ پذیرش، سرمایه‌گذاری را بدون پیامد واقعی رها می‌کند.'
+        },
+        {
+          title: 'توصیه «چابک‌سازی سراسری»!', icon: '🌉',
+          prompt: 'مشاور بیرونی پیشنهاد کرده برای افزایش سرعت، کل کارهای شرکت از جمله ساخت سوله و خرید ماشین‌آلات کاملاً Agile شوند.',
+          good: 'تعیین رویکرد پیش‌بینانه، تطبیقی یا ترکیبی بر اساس عدم قطعیت هر کار',
+          bad: 'پذیرش یکپارچه رویکرد تطبیقی جهت ایجاد زبان مشترک و چابکی در کل سازمان',
+          winMsg: 'بی‌نقص! رویکرد اجرایی تابع ویژگی و وابستگی‌های هر کار است نه مُد مدیریتی.',
+          failMsg: 'تله مُدگرایی! Agile سطح مدیریتی یا نسخه همه‌کاره نیست و در کارهای با وابستگی ثابت هزینه بازکاری می‌سازد.'
+        }
+      ];
+
+      /* =========================================================
+         2. Web Audio Arcade Sound Synthesizer
+         ========================================================= */
+      let audioCtx = null;
+      let soundOn = true;
+
+      function sfx(kind) {
+        if (!soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const t = audioCtx.currentTime;
+
+          const tone = (freq, start, dur, type = 'triangle', vol = 0.09) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, start);
+            g.gain.setValueAtTime(0.001, start);
+            g.gain.exponentialRampToValueAtTime(vol, start + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(start);
+            o.stop(start + dur + 0.02);
+          };
+
+          if (kind === 'pick') {
+            tone(520, t, 0.08, 'sine', 0.07);
+            tone(740, t + 0.06, 0.12, 'triangle', 0.08);
+          } else if (kind === 'build') {
+            tone(523, t, 0.11, 'triangle', 0.09);
+            tone(659, t + 0.08, 0.11, 'triangle', 0.09);
+            tone(784, t + 0.16, 0.12, 'triangle', 0.1);
+            tone(1046, t + 0.25, 0.28, 'sine', 0.1);
+          } else if (kind === 'bonk') {
+            tone(190, t, 0.12, 'sawtooth', 0.07);
+            tone(115, t + 0.08, 0.18, 'square', 0.055);
+          } else if (kind === 'win') {
+            [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, t + i * 0.09, 0.26, 'triangle', 0.09));
+          } else if (kind === 'lose') {
+            [320, 260, 195, 130].forEach((f, i) => tone(f, t + i * 0.11, 0.2, 'sawtooth', 0.055));
+          }
+        } catch (_) {}
+      }
+
+      /* =========================================================
+         3. State & Arcade Timer Engine (With Random Shuffle)
+         ========================================================= */
+      // Illustrative game model, not an official OMIMO assessment.
+      const METRICS = [
+        {key:'budget',label:'بودجه',initial:75}, {key:'value',label:'ارزش',initial:25},
+        {key:'trust',label:'رضایت',initial:65}, {key:'risk',label:'ریسک',initial:25}
+      ];
+      // [budget, value, trust, risk] for strong / partial / weak decisions.
+      const PROFILE = [
+        ['تحلیل علت ریشه‌ای','ابتدا کنترل کوتاه‌مدت اجرا کن و اصلاح سیستم را برای ماه بعد برنامه‌ریزی کن.','کنترل موقت ریسک ارسال را کم می‌کند، اما اصلاح ریشه‌ای هنوز انجام نشده است.',[-3,8,3,-5],[-5,4,3,-2],[-7,1,1,3]],
+        ['مدیریت ظرفیت','با مدیران درباره موعدها توافق کن، اما کارها را در دو جریان موازی پیش ببر.','شفافیت موعدها مفید است؛ تقسیم تمرکز همچنان سربار دارد.',[-1,7,4,-3],[-3,4,3,1],[-6,1,-3,6]],
+        ['کنترل تغییر','افزایش مهمان را با حامی تصویب کن و فقط ظرفیت سالن را دوباره بررسی کن.','هماهنگی حامی مفید است، اما هزینه‌ها و برنامه کامل بررسی نشده‌اند.',[-6,8,7,-4],[-8,5,5,2],[-10,3,-3,9]],
+        ['یادگیری از شواهد','مصاحبه با کاربران انجام بده، اما فعلاً اولویت‌های نسخه بعد را تغییر نده.','مصاحبه اطلاعات مفید می‌دهد؛ تأخیر در تغییر اولویت فرصت خلق ارزش را کم می‌کند.',[-3,10,5,-4],[-5,5,3,1],[-8,2,-3,6]],
+        ['ارزش و محدوده','یک نمونه اولیه گزارش را برآورد کن، ولی تصمیم را تا بعد از تحویل معلق نگه دار.','تحویل محافظت می‌شود، اما تصمیم درباره ارزش تغییر هنوز شفاف نیست.',[-2,7,4,-4],[-4,4,1,0],[-8,3,4,8]],
+        ['پاسخ به ریسک','تأمین‌کننده جایگزین را بررسی کن، اما مالک ریسک و اثر تأخیر را مشخص نکن.','گزینه جایگزین مفید است، ولی بدون مالک و تحلیل وابستگی پاسخ کامل نیست.',[-5,8,3,-8],[-4,4,1,-2],[-9,1,-4,12]],
+        ['هماهنگی وابستگی‌ها','برنامه هر تیم را تهیه کن و فقط نقاط تحویل میان تیم‌ها را مرور کن.','نقاط تحویل کمک می‌کنند، اما احتمال ناهماهنگی برنامه‌های مستقل باقی می‌ماند.',[-4,9,4,-6],[-5,5,2,1],[-8,2,-4,8]],
+        ['مسئولیت و پذیرش','یک مسئول موقت تست تعیین کن و معیار پذیرش را به جلسه بعد موکول کن.','تعارض کوتاه‌مدت کم می‌شود ولی معیار مشترک همچنان نامشخص است.',[-3,8,6,-6],[-4,5,3,1],[-7,2,-4,8]],
+        ['تحقق منافع','پایش یک ماه دیگر را به تولید بسپار و طرح را در وضعیت تعلیق نگه دار.','پایش مفید است ولی مسئول رفع مانع و معیار تثبیت پیامد باید روشن باشد.',[-5,11,4,-5],[-3,5,2,2],[-1,1,-5,9]],
+        ['هم‌راستایی طرح','وب‌سایت را فقط برای گروه محدود با وعده تحویل فعلی آزمایش کن.','آزمایش محدود می‌تواند یادگیری بسازد؛ عرضه کامل هنوز به لجستیک وابسته است.',[-4,10,6,-5],[-3,6,3,-1],[-6,4,-6,9]],
+        ['هزینه غرق‌شده','تخصیص جدید را موقتاً متوقف کن و تصمیم نهایی را به جلسه بعد سبد بسپار.','توقف موقت منابع را حفظ می‌کند اما باید تحلیل منافع آتی تکمیل شود.',[6,8,2,-5],[2,4,0,1],[-9,1,-2,7]],
+        ['توازن سبد','ابتدا بر اساس NPV رتبه‌بندی کن و چند طرح پرریسک را جداگانه مرور کن.','مرور ریسک مفید است، اما توازن دسته‌های ارزش و محدودیت منابع کامل نیست.',[2,10,3,-5],[-2,6,2,1],[-7,2,-3,8]],
+        ['بهبود عملیات','برای تجهیزات پرتوقف سرویس موقت بیشتر بگذار و داده خرابی جمع کن.','اقدام موقت منطقی است؛ بهینه‌سازی نهایی به تحلیل خرابی نیاز دارد.',[-3,9,3,-6],[-5,5,2,-1],[-9,2,-2,5]],
+        ['شاخص‌های عملکرد','زمان پاسخ و رضایت مشتری را معیار پاداش کن و هزینه را بعداً بررسی کن.','رضایت و سرعت مهم‌اند، اما حل واقعی مسئله و هزینه هم باید دیده شوند.',[-2,8,7,-4],[-4,5,4,1],[-6,2,-6,6]],
+        ['انتخاب راه‌حل','ابتدا اصلاح رویه شیفت‌ها را آزمایش کن و تعویض مشعل‌ها را بررسی کن.','آزمایش کم‌هزینه مفید است؛ بدون برنامه ادامه، بخشی از منفعت معطل می‌ماند.',[-4,11,3,-5],[-2,6,2,-1],[-9,3,-2,8]],
+        ['اعتبارسنجی فرضیه','بودجه آزمایشی محدود برای خدمات در نظر بگیر و ادامه طرح‌های قبلی را مشروط کن.','آزمایش گزینه مفید است؛ مقایسه کامل گزینه‌ها و توقف کارهای ضعیف هنوز لازم است.',[-3,10,5,-5],[-5,6,3,0],[-10,2,-4,8]]
+      ];
+      const TWIST_IMPACTS = [[-12,5,0,-3],[-3,5,2,-4],[2,4,2,-3],[-2,6,2,-5],[-4,7,5,-4],[-2,5,3,-3]];
+      const URGENT_IDS = [2,5,7];
+      const REPORT_KEY = 'beyond_hammer_v2_reports';
+      const clamp = n => Math.max(0,Math.min(100,n));
+      const initialMetrics = () => Object.fromEntries(METRICS.map(m=>[m.key,m.initial]));
+      const readStore = (key,fallback) => {try{return JSON.parse(localStorage.getItem(key)) ?? fallback;}catch(_){return fallback;}};
+      const writeStore = (key,data) => {try{localStorage.setItem(key,JSON.stringify(data));return true;}catch(_){return false;}};
+      const HIGH_KEY = 'beyond_hammer_arcade_best';
+      const $ = id => document.getElementById(id);
+      const fa = n => Number(n).toLocaleString('fa-IR');
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // Picks 9 random missions out of 16 while guaranteeing all 7 OMIMO tools appear!
+      function pickNineBalanced() {
+        const chosen = [];
+        for (let t = 0; t < TOOLS.length; t++) {
+          const pool = MISSIONS.filter(m => m.toolId === t);
+          chosen.push(pool[Math.floor(Math.random() * pool.length)].id);
+        }
+        const rest = shuffleArray(MISSIONS.map(m => m.id).filter(id => !chosen.includes(id)));
+        chosen.push(rest[0], rest[1]);
+        return shuffleArray(chosen);
+      }
+
+      const bestByMode = readStore(HIGH_KEY + '_v2', {});
+      const modeKey = () => G.mode + (G.proMode ? '-pro' : '-normal');
+
+      let timerId = null;
+      const TURN_SECONDS = 25;
+      const TWIST_SECONDS = 15;
+
+      let G = {
+        screen: 'start',  // 'start' | 'play' | 'end'
+        mode: 'arcade',   // 'arcade' | 'chill'
+        proMode: false,   // Master mode: hides tool category tags (+25% score)
+        slots: pickNineBalanced(), // 9 mission IDs assigned to the 9 map spots
+        activeSlot: null, // Currently selected map slot (0..8)
+        offered: [],      // 2-3 open map slots player can freely pick from
+        urgentSlot: null, // One offered slot marked urgent (+80 bonus)
+        phase: 'map',     // 'map' | 'tool' | 'crisis' | 'twist'
+        crisisOrder: [true, false],
+        twistQueue: [],
+        activeTwist: null,
+        twistsDone: 0,
+        pmoCharges: 1,
+        eliminatedTools: [],
+        pmoHintShown: false,
+        score: 0,
+        hearts: 3,
+        combo: 0,
+        maxCombo: 0,
+        mistakes: 0,
+        builtSlots: [],   // indices 0..8 of completed map slots
+        justBuiltSlot: null,
+        locked: false,
+        feedback: null,
+        timeLeft: TURN_SECONDS,
+        maxTime: TURN_SECONDS,
+        gameOver: false, metrics:initialMetrics(), log:[], compromises:[], pressure:null, report:null, pmoUsed:0, toolFirst:null, assisted:false, decisionOrder:[]
+      };
+
+      function getCurrentMission() {
+        const mId = G.slots[G.activeSlot !== null ? G.activeSlot : 0];
+        return MISSIONS.find(m => m.id === mId) || MISSIONS[0];
+      }
+
+      function refreshOfferedSlots() {
+        const remaining = [];
+        for (let s = 0; s < G.slots.length; s++) {
+          if (!G.builtSlots.includes(s)) remaining.push(s);
+        }
+        // Keep still-unbuilt previously offered slots, then top up to 3 randomly
+        const kept = G.offered.filter(s => remaining.includes(s));
+        const pool = shuffleArray(remaining.filter(s => !kept.includes(s)));
+        while (kept.length < 3 && pool.length) kept.push(pool.shift());
+        G.offered = kept;
+        G.urgentSlot = kept.find(s => URGENT_IDS.includes(G.slots[s])) ?? null;
+      }
+
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function runTimerInterval() {
+        stopTimer();
+        if (G.mode !== 'arcade' || G.screen !== 'play' || G.locked || G.phase === 'map') {
+          $('timerRail').style.display = 'none';
+          return;
+        }
+        $('timerRail').style.display = 'block';
+        updateTimerUI();
+        timerId = setInterval(() => {
+          if (G.locked || G.screen !== 'play' || G.phase === 'map') {
+            stopTimer();
+            return;
+          }
+          G.timeLeft = Math.max(0, G.timeLeft - 0.1);
+          updateTimerUI();
+          if (G.timeLeft <= 0) {
+            stopTimer();
+            handleTimeout();
+          }
+        }, 100);
+      }
+
+      function startTurnTimer(seconds = TURN_SECONDS) {
+        if(G.proMode&&G.mode==='arcade')seconds=Math.max(12,seconds-5);
+        G.maxTime = seconds;
+        G.timeLeft = seconds;
+        runTimerInterval();
+      }
+
+      function updateTimerUI() {
+        const pct = (G.timeLeft / (G.maxTime || TURN_SECONDS)) * 100;
+        const fill = $('timerFill');
+        fill.style.width = pct + '%';
+        fill.classList.toggle('urgent', pct < 28);
+      }
+
+      function startGame(mode) {
+        stopTimer();
+        G = {
+          screen: 'play',
+          mode,
+          proMode: G.proMode,
+          slots: pickNineBalanced(),
+          activeSlot: null,
+          offered: [],
+          urgentSlot: null,
+          phase: 'map',
+          crisisOrder: Math.random() < 0.5 ? [true, false] : [false, true],
+          twistQueue: shuffleArray(TWISTS),
+          activeTwist: null,
+          twistsDone: 0,
+          pmoCharges: mode === 'arcade' ? 1 : 2,
+          eliminatedTools: [],
+          pmoHintShown: false,
+          score: 0,
+          hearts: 3,
+          combo: 0,
+          maxCombo: 0,
+          mistakes: 0,
+          builtSlots: [],
+          justBuiltSlot: null,
+          locked: false,
+          feedback: null,
+          timeLeft: TURN_SECONDS,
+          maxTime: TURN_SECONDS,
+          gameOver: false, metrics:initialMetrics(), log:[], compromises:[], pressure:null, report:null, pmoUsed:0, toolFirst:null, assisted:false, decisionOrder:[]
+        };
+        refreshOfferedSlots();
+        sfx('pick');
+        renderAll();
+      }
+
+      function selectSlot(slotIdx) {
+        if (G.screen !== 'play' || G.phase !== 'map' || G.locked) return;
+        if (!G.offered.includes(slotIdx)) return;
+        G.activeSlot = slotIdx;
+        G.toolFirst = null; G.assisted = false;
+        G.decisionOrder = shuffleArray(['strong','partial','weak']);
+        G.pressure = G.metrics.risk >= 55 ? 'risk' : G.metrics.budget <= 35 ? 'budget' : null;
+        G.phase = 'tool';
+        G.eliminatedTools = [];
+        G.pmoHintShown = false;
+        G.feedback = null;
+        G.justBuiltSlot = null;
+        sfx('pick');
+        renderAll();
+        startTurnTimer(TURN_SECONDS);
+      }
+
+      function saveBest() {
+        const key = modeKey();
+        if (G.score > (bestByMode[key] || 0)) {
+          bestByMode[key] = G.score;
+          writeStore(HIGH_KEY + '_v2',bestByMode);
+        }
+      }
+
+      /* =========================================================
+         4. Live Animated SVG City (9 Interactive Building Slots)
+         ========================================================= */
+      // 9 balanced positions in a scenic 2-row hillside skyline
+      const SPOTS = [
+        [90, 148], [235, 142], [385, 142], [530, 148], [645, 152],
+        [150, 228], [315, 228], [475, 228], [615, 228]
+      ];
+
+      function buildingSvg(id) {
+        switch (id) {
+          case 0: // دفتر فروش
+            return `
+              <rect x="-28" y="-38" width="56" height="42" rx="5" fill="#2d7a69"/>
+              <rect x="-32" y="-44" width="64" height="8" rx="3" fill="#1e5c4e"/>
+              <rect x="-20" y="-29" width="12" height="11" rx="2" fill="#f7e6b7"/>
+              <rect x="-4" y="-29" width="12" height="11" rx="2" fill="#f7e6b7"/>
+              <rect x="12" y="-29" width="10" height="11" rx="2" fill="#d9ece8"/>
+              <rect x="-7" y="-11" width="14" height="15" rx="2" fill="#fbfaf6"/>
+            `;
+          case 1: // تالار جشن
+            return `
+              <path d="M-34 -18 Q0 -48 34 -18 Z" fill="#d99438"/>
+              <path d="M-26 -18 Q0 -38 26 -18" fill="none" stroke="#fbf5e6" stroke-width="2" stroke-dasharray="5 4"/>
+              <rect x="-28" y="-18" width="56" height="22" rx="3" fill="#fbfaf6" stroke="#c88a34" stroke-width="1.8"/>
+              <path d="M-10 4 V-9 A10 10 0 0 1 10 -9 V4 Z" fill="#2d7a69"/>
+              <circle cx="0" cy="-41" r="3.5" fill="#c95b48"/>
+            `;
+          case 2: // کارخانه
+            return `
+              <rect x="14" y="-50" width="10" height="26" rx="2" fill="#526066"/>
+              <circle cx="22" cy="-57" r="4" fill="#ffffff" opacity="0.85"/>
+              <circle cx="28" cy="-64" r="5" fill="#ffffff" opacity="0.55"/>
+              <path d="M-34 -18 L-18 -34 V-18 L-2 -34 V-18 L14 -34 V-18 H32 V4 H-34 Z" fill="#46545a"/>
+              <rect x="-26" y="-11" width="12" height="9" rx="2" fill="#f5de9f"/>
+              <rect x="-8" y="-11" width="12" height="9" rx="2" fill="#f5de9f"/>
+              <rect x="10" y="-10" width="16" height="14" rx="2" fill="#2f3b40"/>
+            `;
+          case 3: // استودیو اپ
+            return `
+              <rect x="-28" y="-40" width="56" height="44" rx="8" fill="#3a748a"/>
+              <rect x="-21" y="-33" width="42" height="22" rx="4" fill="#eef5f7"/>
+              <rect x="-15" y="-28" width="13" height="12" rx="2" fill="#3d997b"/>
+              <rect x="2" y="-28" width="14" height="5" rx="2" fill="#d99438"/>
+              <rect x="2" y="-20" width="10" height="4" rx="2" fill="#6b9eb0"/>
+              <line x1="0" y1="-40" x2="0" y2="-49" stroke="#2c596b" stroke-width="2.5"/>
+              <circle cx="0" cy="-51" r="3.5" fill="#d99438"/>
+            `;
+          case 4: // لابراتوار انرژی
+            return `
+              <path d="M-30 -14 A30 28 0 0 1 30 -14 Z" fill="#2b8475"/>
+              <rect x="-32" y="-14" width="64" height="18" rx="4" fill="#1e6156"/>
+              <polygon points="2,-35 -7,-20 0,-20 -3,-9 8,-24 1,-24" fill="#f7df8d"/>
+              <rect x="-24" y="-8" width="12" height="8" rx="2" fill="#cde8e2"/>
+              <rect x="12" y="-8" width="12" height="8" rx="2" fill="#cde8e2"/>
+            `;
+          case 5: // برج سرمایه
+            return `
+              <rect x="-19" y="-56" width="38" height="60" rx="5" fill="#3e5c7a"/>
+              <rect x="-32" y="-32" width="14" height="36" rx="3" fill="#5b7c9c"/>
+              <rect x="18" y="-28" width="14" height="32" rx="3" fill="#5b7c9c"/>
+              <rect x="-13" y="-47" width="9" height="8" rx="1.5" fill="#f7e6b7"/>
+              <rect x="4" y="-47" width="9" height="8" rx="1.5" fill="#dce8f2"/>
+              <rect x="-13" y="-33" width="9" height="8" rx="1.5" fill="#dce8f2"/>
+              <rect x="4" y="-33" width="9" height="8" rx="1.5" fill="#f7e6b7"/>
+              <rect x="-13" y="-19" width="9" height="8" rx="1.5" fill="#f7e6b7"/>
+              <rect x="4" y="-19" width="9" height="8" rx="1.5" fill="#dce8f2"/>
+            `;
+          case 6: // واحد فنی
+            return `
+              <path d="M-32 -22 L0 -39 L32 -22 V4 H-32 Z" fill="#5c6b73"/>
+              <path d="M-35 -20 L0 -41 L35 -20" fill="none" stroke="#d99438" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="-22" y="-12" width="20" height="16" rx="2" fill="#37434a"/>
+              <circle cx="14" cy="-6" r="7.5" fill="#d99438"/>
+              <circle cx="14" cy="-6" r="2.8" fill="#5c6b73"/>
+            `;
+          case 7: // مرکز بازار
+            return `
+              <rect x="-30" y="-36" width="60" height="40" rx="6" fill="#a8565b"/>
+              <rect x="-22" y="-28" width="44" height="22" rx="3" fill="#fbf5f4"/>
+              <rect x="-17" y="-16" width="7" height="10" rx="1.5" fill="#d68c8f"/>
+              <rect x="-6" y="-21" width="7" height="15" rx="1.5" fill="#c26b70"/>
+              <rect x="5" y="-25" width="7" height="19" rx="1.5" fill="#d99438"/>
+              <circle cx="0" cy="-42" r="5" fill="#f2cf7e"/>
+            `;
+          case 8: // نیروگاه سبز
+            return `
+              <rect x="-32" y="-28" width="42" height="32" rx="5" fill="#3a8764"/>
+              <path d="M-32 -28 L-11 -40 L10 -28 Z" fill="#2a684c"/>
+              <rect x="-24" y="-22" width="26" height="11" rx="2" fill="#e1f0eb"/>
+              <line x1="22" y1="4" x2="22" y2="-40" stroke="#475559" stroke-width="3" stroke-linecap="round"/>
+              <g class="turbine-spin" transform="translate(22 -40)">
+                <path d="M0 0 L0 -15 M0 0 L13 8 M0 0 L-13 8" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="0" cy="0" r="3" fill="#2a684c"/>
+              </g>
+            `;
+          default: return '';
+        }
+      }
+
+      function renderCity() {
+        let svg = `
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e5efe9"/>
+              <stop offset="100%" stop-color="#f6f5ef"/>
+            </linearGradient>
+          </defs>
+          <rect width="720" height="270" fill="url(#sky)"/>
+          <!-- Soft Warm Sun -->
+          <circle cx="645" cy="44" r="21" fill="#f3d68b"/>
+          <circle cx="645" cy="44" r="31" fill="#f3d68b" opacity="0.22"/>
+          <!-- Minimal Soft Clouds -->
+          <g class="cloud-drift-1" fill="#ffffff" opacity="0.85">
+            <rect x="85" y="25" width="72" height="15" rx="7.5"/>
+            <circle cx="110" cy="25" r="11"/>
+            <circle cx="130" cy="27" r="8.5"/>
+          </g>
+          <g class="cloud-drift-2" fill="#ffffff" opacity="0.72">
+            <rect x="375" y="20" width="60" height="13" rx="6.5"/>
+            <circle cx="398" cy="20" r="9.5"/>
+            <circle cx="414" cy="22" r="7.5"/>
+          </g>
+          <!-- Serene Sage Hills & Ground -->
+          <path d="M0 116 Q180 76 380 108 T720 96 V270 H0 Z" fill="#d7e6da"/>
+          <path d="M0 136 Q210 112 440 132 T720 124 V270 H0 Z" fill="#c7dccb" opacity="0.75"/>
+          <rect y="142" width="720" height="128" fill="#e4ede4" opacity="0.8"/>
+          <!-- Clean Minimal Roads -->
+          <path d="M40 156 H680 M90 236 H660 M315 156 V236" stroke="#c5cdc7" stroke-width="13" stroke-linecap="round" fill="none"/>
+          <path d="M40 156 H680 M90 236 H660 M315 156 V236" stroke="#f7f6f1" stroke-width="1.8" stroke-dasharray="6 9" fill="none"/>
+        `;
+
+        G.slots.forEach((mId, slotIdx) => {
+          const m = MISSIONS.find(x => x.id === mId) || MISSIONS[0];
+          const [x, y] = SPOTS[slotIdx];
+          const isBuilt = G.builtSlots.includes(slotIdx);
+          const isActive = G.screen === 'play' && G.phase !== 'map' && G.phase !== 'twist' && G.activeSlot === slotIdx;
+          const isOffered = G.screen === 'play' && G.phase === 'map' && G.offered.includes(slotIdx);
+          const isUrgent = isOffered && G.urgentSlot === slotIdx;
+          const riseCls = G.justBuiltSlot === slotIdx ? 'bldg-rise' : '';
+
+          svg += `<g transform="translate(${x} ${y})" ${isOffered ? `class="map-spot-clickable" data-slot="${slotIdx}"` : ''}>`;
+          svg += `<ellipse cx="0" cy="4" rx="42" ry="12" fill="${isBuilt ? '#9ecbb8' : (isActive || isUrgent) ? '#e9c383' : isOffered ? '#a7d6c9' : '#cfd6d1'}" opacity="${isBuilt ? 0.45 : (isActive || isOffered) ? 0.65 : 0.6}"/>`;
+
+          if (isBuilt) {
+            svg += `<g class="${riseCls}">${buildingSvg(m.art)}</g>`;
+            if(G.compromises.includes(slotIdx)) svg += `<circle cx="28" cy="-45" r="10" fill="#c77d1b" stroke="#fff" stroke-width="2"/><text x="28" y="-41" text-anchor="middle" font-size="12" fill="#fff">!</text>`;
+          } else if (isActive) {
+            svg += `
+              <g class="beacon-pulse">
+                <circle cx="0" cy="-16" r="19" fill="#167864" stroke="#ffffff" stroke-width="3"/>
+                <text x="0" y="-9" text-anchor="middle" font-size="18">${m.icon}</text>
+              </g>
+            `;
+          } else if (isOffered) {
+            svg += `
+              <circle cx="0" cy="-15" r="34" fill="transparent"/>
+              <g class="beacon-pulse">
+                <circle class="pin-bg" cx="0" cy="-17" r="19" fill="${isUrgent ? '#c77d1b' : '#167864'}" stroke="#ffffff" stroke-width="3"/>
+                <text x="0" y="-10" text-anchor="middle" font-size="17">${m.icon}</text>
+                ${isUrgent ? `<circle cx="15" cy="-31" r="9" fill="#c94a38" stroke="#fff" stroke-width="1.8"/><text x="15" y="-27.5" text-anchor="middle" font-size="10">🔥</text>` : ''}
+              </g>
+            `;
+          } else {
+            svg += `
+              <rect x="-15" y="-11" width="30" height="14" rx="7" fill="#f7f6f1" stroke="#b9c3bc" stroke-dasharray="3 3"/>
+              <circle cx="0" cy="-4" r="2.2" fill="#9aa7a0"/>
+            `;
+          }
+
+          const darkLabel = isActive || isOffered;
+          svg += `
+            <rect x="-42" y="10" width="84" height="17" rx="8.5" fill="${isUrgent ? '#9e600c' : darkLabel ? '#1d2729' : 'rgba(255, 255, 255, 0.88)'}" stroke="${darkLabel ? 'none' : 'rgba(29,39,41,0.1)'}"/>
+            <text x="0" y="22" text-anchor="middle" font-family="Vazirmatn, Tahoma, sans-serif" font-size="10.2" font-weight="800" fill="${darkLabel ? '#ffffff' : '#3a484a'}">${m.building}</text>
+          </g>`;
+        });
+
+        $('citySvg').innerHTML = svg;
+        $('citySvg').querySelectorAll('.map-spot-clickable').forEach(el => {
+          el.addEventListener('click', () => selectSlot(Number(el.dataset.slot)));
+        });
+
+        const proSuffix = G.proMode && G.screen === 'play' ? ' · 🎓 استاد' : '';
+        $('cityCounter').textContent = `🏙️ ${fa(G.builtSlots.length)} از ${fa(G.slots.length)} واحد${proSuffix}`;
+        $('bestScoreTag').textContent = `🏆 رکورد: ${fa(bestByMode[modeKey()] || 0)}`;
+      }
+
+      /* =========================================================
+         5. HUD & FX Popups
+         ========================================================= */
+      function renderHud() {
+        $('hudScore').textContent = fa(G.score);
+        $('cityMetrics').hidden = G.screen === 'start';
+        $('cityMetrics').innerHTML = METRICS.map(m => metricHtml(m,G.metrics[m.key])).join('');
+
+        if (G.mode === 'arcade' && G.screen !== 'start') {
+          $('heartsPill').style.display = 'inline-flex';
+          $('hudHearts').innerHTML = [0, 1, 2].map(i =>
+            `<span class="${i < G.hearts ? '' : 'heart-lost'}">❤️</span>`
+          ).join('');
+        } else {
+          $('heartsPill').style.display = 'none';
+        }
+
+        if (G.combo >= 2 && G.screen === 'play') {
+          $('comboPill').style.display = 'inline-flex';
+          $('hudCombo').textContent = fa(Math.min(4, G.combo));
+        } else {
+          $('comboPill').style.display = 'none';
+        }
+
+        const pmoBtn = $('pmoBtn');
+        const showPmo = G.screen === 'play' && (G.phase === 'tool' || G.phase === 'crisis');
+        pmoBtn.style.display = showPmo ? 'inline-flex' : 'none';
+        if (showPmo) {
+          const alreadyUsedHere = (G.phase === 'tool' && G.eliminatedTools.length > 0) || (G.phase === 'crisis' && G.pmoHintShown);
+          pmoBtn.disabled = G.locked || G.pmoCharges <= 0 || alreadyUsedHere;
+          $('pmoCount').textContent = fa(G.pmoCharges);
+        }
+      }
+
+      function usePmoLifeline() {
+        if (G.screen !== 'play' || G.locked || G.pmoCharges <= 0) return;
+        const m = getCurrentMission();
+
+        if (G.phase === 'tool') {
+          if (G.eliminatedTools.length > 0) return;
+          const wrongTools = shuffleArray(TOOLS.map(t => t.id).filter(id => id !== m.toolId));
+          G.eliminatedTools = wrongTools.slice(0, 3);
+          G.pmoCharges--; G.pmoUsed++; G.assisted = true;
+          const firstLog=G.log.find(x=>x.kind==='tool'&&x.id===m.id);if(firstLog)firstLog.assisted=true;
+          sfx('pick');
+          showToast('📞 PMO سه ابزار نامرتبط را حذف کرد!');
+          renderAll();
+        } else if (G.phase === 'crisis') {
+          if (G.pmoHintShown) return;
+          G.pmoHintShown = true;
+          G.pmoCharges--; G.pmoUsed++; G.assisted = true;
+          sfx('pick');
+          showToast('📞 نکته تحلیلی PMO نمایش داده شد!');
+          renderAll();
+        }
+      }
+
+      function showHammerSmash(label = 'تله چکش!') {
+        const fx = $('fxOverlay');
+        fx.innerHTML = `
+          <div class="hammer-fx">
+            <div class="hammer-emoji">🔨</div>
+            <div class="bonk-label">${label}</div>
+          </div>
+        `;
+        const stage = $('stageWrap');
+        stage.classList.remove('shake-stage');
+        void stage.offsetWidth;
+        stage.classList.add('shake-stage');
+        setTimeout(() => { fx.innerHTML = ''; }, 780);
+      }
+
+      function showXpPopup(text) {
+        const fx = $('fxOverlay');
+        const el = document.createElement('div');
+        el.className = 'xp-popup';
+        el.textContent = text;
+        fx.appendChild(el);
+        setTimeout(() => el.remove(), 1050);
+      }
+
+      function launchConfetti(count = 26) {
+        const layer = $('confettiLayer');
+        const colors = ['#167864', '#d99438', '#c94a38', '#4a7c9b', '#6d8c74'];
+        layer.innerHTML = Array.from({ length: count }, (_, i) =>
+          `<i style="left:${Math.random() * 100}%;width:${7 + Math.random() * 5}px;height:${9 + Math.random() * 6}px;background:${colors[i % colors.length]};animation-delay:${Math.random() * 0.25}s"></i>`
+        ).join('');
+        setTimeout(() => { layer.innerHTML = ''; }, 1750);
+      }
+
+      /* =========================================================
+         6. Action Deck Renderer (Start / Map / Tool / Crisis / Twist / End)
+         ========================================================= */
+      function metricHtml(m,n){return `<div class="metric" title="${m.label}: ${fa(n)} از ۱۰۰"><div class="metric-head"><span>${m.label}</span><b>${fa(n)}</b></div><div class="metric-track"><i class="${m.key==='risk'?(n>=55?'low':'risk'):n<=25?'low':''}" style="width:${n}%"></i></div></div>`;}
+      function applyImpact(delta){const actual={};METRICS.forEach((m,i)=>{const before=G.metrics[m.key];G.metrics[m.key]=clamp(before+delta[i]);actual[m.key]=G.metrics[m.key]-before;});return actual;}
+      function impactHtml(impact){return `<div class="impact-row">${METRICS.map(m=>{const n=impact[m.key];return `<span class="impact-chip">${m.label} <b dir="ltr">${n>0?'+':n<0?'−':''}${fa(Math.abs(n))}</b></span>`;}).join('')}</div>`;}
+      const mean = rows => rows.length?Math.round(rows.reduce((a,b)=>a+b.quality,0)/rows.length):null;
+      function finishReport(){
+        if(G.report)return G.report;
+        const log=G.log.slice(), tools=log.filter(x=>x.kind==='tool'), decisions=log.filter(x=>x.kind==='decision');
+        const rows=TOOLS.map(t=>{const a=tools.filter(x=>x.tool===t.id),b=decisions.filter(x=>x.tool===t.id);return {name:t.code,full:t.full,a:mean(a),b:mean(b),an:a.length,bn:b.length};});
+        const tips=[];
+        const errors=log.filter(x=>x.quality<100);
+        const weakTools=rows.filter(x=>x.a!==null&&x.a<100).sort((a,b)=>a.a-b.a);
+        if(weakTools.length)tips.push('در تشخیص ماهیت کار، تفاوت '+weakTools.slice(0,2).map(x=>x.full).join(' و ')+' با سایر ابزارها را مرور کن.');
+        const weakDecisions=errors.filter(x=>x.kind==='decision').sort((a,b)=>a.quality-b.quality);
+        weakDecisions.slice(0,2).forEach(x=>tips.push('در «'+x.topic+'» بیشتر دقت کن: '+x.expected+'؛ نمونه: '+x.title+'.'));
+        const missedTwist=errors.find(x=>x.kind==='twist');if(missedTwist&&tips.length<3)tips.push('در مواجهه با رویداد غیرمنتظره «'+missedTwist.title+'»، این گزینه را مرور کن: '+missedTwist.expected+'.');
+        if(G.metrics.risk>=45)tips.push('پیش از اقدام، مالک ریسک و وابستگی‌های کار را روشن کن؛ تصمیم‌های پرریسک به مأموریت‌های بعد منتقل می‌شوند.');
+        if(G.metrics.budget<=35)tips.push('بودجه محدود شده است؛ اولویت‌بندی ارزش و هزینه باقی‌مانده را پیش از تعهد جدید بررسی کن.');
+        if(G.pmoUsed)tips.push('در دور بعد تلاش کن قبل از تماس PMO، دلیل انتخابت را برای خودت توضیح بده.');
+        if(tips.length<2)tips.push('در دور بعد، پیش از انتخاب ابزار، یک دلیل برای رد نزدیک‌ترین گزینه بنویس یا با هم‌تیمی مطرح کن.');
+        if(tips.length<2)tips.push('در سناریوهای جدید، بررسی کن آیا روش منتخب واقعاً کمترین سربار لازم را برای خلق ارزش دارد.');
+        const r={date:new Date().toISOString(),modeLabel:(G.mode==='arcade'?'آرکید':'آزاد')+(G.proMode?' · استاد':''),score:G.score,built:G.builtSlots.length,compromises:G.compromises.length,pmo:G.pmoUsed,metrics:{...G.metrics},toolScore:mean(tools),decisionScore:mean(decisions),toolsCount:tools.length,decisionsCount:decisions.length,rows,tips:tips.slice(0,4),log,completed:!G.gameOver};
+        const history=readStore(REPORT_KEY,[]);r.saved=writeStore(REPORT_KEY,[{...r,saved:true},...history].slice(0,10));G.report=r;return r;
+      }
+      function reportHtml(r){const fmt=v=>v===null?'—':fa(v)+'٪';const cell=(v,n,decision)=>`<div class="report-cell"><span>${fmt(v)} · ${fa(n)} مورد</span><div class="metric-track"><i class="${decision?'decision-bar':''}" style="width:${v??0}%"></i></div></div>`;
+        return `<section class="learning-report"><div class="report-summary"><div class="end-stat-box"><small>امتیاز بازی</small><b>${fa(r.score)}</b></div><div class="end-stat-box"><small>تشخیص اولیه</small><b>${fmt(r.toolScore)}</b></div><div class="end-stat-box"><small>کیفیت تصمیم</small><b>${fmt(r.decisionScore)}</b></div></div>
+        <p>${fa(r.toolsCount)} تشخیص اولیه · ${fa(r.decisionsCount)} تصمیم · ${fa(r.pmo)} کمک PMO. کیفیت تصمیم: مناسب ۱۰۰، ناقص ۵۰، نامناسب یا بی‌پاسخ صفر. کمک PMO جداگانه ثبت می‌شود.</p>
+        <h3>عملکرد در هفت دسته مدیریتی</h3><div class="report-row"><strong>ابزار</strong><strong style="color:var(--accent)">تشخیص</strong><strong style="color:#367588">تصمیم</strong></div>
+        ${r.rows.map(x=>`<div class="report-row"><strong dir="auto">${x.name}</strong>${cell(x.a,x.an,false)}${cell(x.b,x.bn,true)}</div>`).join('')}
+        <p>خط تیره یعنی ارزیابی نشده. این کارنامه تمرینی است، نه سنجش رسمی شایستگی OMIMO؛ تعداد نمونه‌ها محدود است.</p>
+        <h3>وضعیت نهایی شهر</h3><div class="city-metrics" style="padding:0;border:0">${METRICS.map(m=>metricHtml(m,r.metrics[m.key])).join('')}</div>
+        <h3>برای بازی بعد روی این موارد تمرکز کن</h3><ol class="report-tips">${r.tips.map(t=>`<li>${t}</li>`).join('')}</ol>
+        <details><summary>مرور تصمیم‌ها و تشخیص‌های نیازمند بهبود</summary>${r.log.filter(x=>x.quality<100||x.assisted).map(x=>`<div class="review-line"><b>${x.title} · ${x.quality===100?'با راهنما':x.quality===50?'ناقص':'نیازمند بازبینی'}</b>انتخاب: ${x.picked}<br>گزینه مناسب‌تر: ${x.expected}${x.assisted?'<br>با کمک PMO':''}</div>`).join('')||'<p>همه موارد پاسخ مناسب داشتند.</p>'}</details></section>`;
+      }
+      function reportText(r){const fmt=v=>v===null?'ارزیابی نشده':fa(v)+'٪';return ['کارنامه فراتر از چکش ۲',new Date(r.date).toLocaleString('fa-IR'),r.modeLabel,'امتیاز: '+fa(r.score)+' | واحدها: '+fa(r.built)+' از ۹ | کمک PMO: '+fa(r.pmo),'تشخیص اولیه: '+fmt(r.toolScore)+' | کیفیت تصمیم: '+fmt(r.decisionScore),...METRICS.map(m=>m.label+': '+fa(r.metrics[m.key])),...r.rows.map(x=>x.full+': تشخیص '+fmt(x.a)+' ('+fa(x.an)+') / تصمیم '+fmt(x.b)+' ('+fa(x.bn)+')'),'توصیه‌ها:',...r.tips,'موارد نیازمند بازبینی:',...r.log.filter(x=>x.quality<100||x.assisted).map(x=>x.title+' | انتخاب: '+x.picked+' | مناسب‌تر: '+x.expected+(x.assisted?' | با کمک PMO':'')),'کارنامه آموزشی غیررسمی؛ تعداد سناریوها محدود است.'].join('\n');}
+      function downloadReport(r){if(!r)return;const url=URL.createObjectURL(new Blob(['\ufeff',reportText(r)],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Beyond-the-Hammer-report-'+r.date.slice(0,10)+'.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+      function historyHtml(){const h=readStore(REPORT_KEY,[]);return h.length?`<details class="report-history"><summary>کارنامه‌های قبلی (${fa(h.length)})</summary>${h.map((r,i)=>`<div class="history-line"><span>${new Date(r.date).toLocaleDateString('fa-IR')} · ${r.modeLabel} · ${fa(r.score)} امتیاز</span><button type="button" data-history="${i}">دریافت</button></div>`).join('')}</details>`:'';}
+      function renderDeck() {
+        const deck = $('actionDeck');
+
+        if (G.screen === 'start') {
+          $('timerRail').style.display = 'none';
+          deck.innerHTML = `
+            <div class="center-screen">
+              <h1 class="start-title">همه‌چیز میخ نیست که چکش بزنی!</h1>
+              <p class="start-sub">
+                از روی نقشه مأموریت انتخاب کن، ابزار متناسب را پیدا کن و بین ارزش، بودجه، رضایت و ریسک تعادل بساز. هر تصمیم روی ادامه شهر اثر دارد.
+              </p>
+
+              <button type="button" class="pro-toggle-btn ${G.proMode ? 'active' : ''}" id="proToggleBtn" aria-pressed="${G.proMode}">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span>🎓 حالت استاد (بدون برچسب ابزارها · فشار بیشتر شهر · +۲۵٪ امتیاز)</span>
+              </button>
+
+              <div class="mode-picker">
+                <button type="button" class="mode-btn arcade" id="btnArcade">
+                  <span class="mode-emoji">🎮</span>
+                  <span class="mode-name">حالت آرکید (پیشنهادی)</span>
+                  <span class="mode-desc">۳ جان · تایمر · رویداد ناگهانی · تماس با PMO</span>
+                </button>
+                <button type="button" class="mode-btn chill" id="btnChill">
+                  <span class="mode-emoji">☕</span>
+                  <span class="mode-name">حالت آزاد و آرام</span>
+                  <span class="mode-desc">بدون تایمر و باخت · ۹ مأموریت تصادفی از ۱۶ سناریو</span>
+                </button>
+              </div>
+
+              <div class="mini-rules">
+                <span class="mini-rule-pill">📍 انتخاب آزاد روی نقشه شهر</span>
+                <span class="mini-rule-pill">📞 کمک PMO برای لحظات حساس</span>
+                <span class="mini-rule-pill">⚡ رویدادهای غیرمنتظره وسط بازی</span>
+              </div>
+              <p class="start-sub">شاخص‌ها از ۰ تا ۱۰۰ و آموزشی‌اند؛ هرچه ریسک کمتر باشد بهتر است. در حالت آزاد برای یادگیری زمان نامحدود داری.</p>
+              ${historyHtml()}
+            </div>
+          `;
+          deck.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>downloadReport(readStore(REPORT_KEY,[])[Number(b.dataset.history)]));
+          $('proToggleBtn').addEventListener('click', () => {
+            G.proMode = !G.proMode;
+            sfx('pick');
+            renderDeck();
+          });
+          $('btnArcade').addEventListener('click', () => startGame('arcade'));
+          $('btnChill').addEventListener('click', () => startGame('chill'));
+          return;
+        }
+
+        if (G.screen === 'end') {
+          $('timerRail').style.display = 'none';
+          const r = G.report || finishReport();
+          deck.innerHTML = `<div class="center-screen">
+            <h2 class="start-title">${G.gameOver ? 'پایان فرصت بازی' : 'شهر ساخته شد!'} · کارنامه یادگیری</h2>
+            <p class="start-sub">${fa(r.built)} از ۹ واحد · ${fa(r.compromises)} واحد نیازمند بازبینی · ${r.modeLabel}</p>
+            ${reportHtml(r)}
+            <div class="report-actions">
+              <button class="arcade-btn green" id="replayBtn">دست جدید</button>
+              <button class="arcade-btn ghost" id="shareBtn">کپی کارنامه</button>
+              <button class="arcade-btn ghost" id="downloadReportBtn">ذخیره کارنامه</button>
+              <button class="arcade-btn ghost" id="printReportBtn">چاپ / PDF</button>
+            </div>
+            <p class="start-sub">${r.saved ? 'کارنامه در همین مرورگر ثبت شد.' : 'ذخیره محلی در دسترس نبود؛ کارنامه را دریافت کن.'}</p>
+          </div>`;
+          $('replayBtn').onclick=()=>startGame(G.mode);
+          $('shareBtn').onclick=()=>copyTextSafe(reportText(r));
+          $('downloadReportBtn').onclick=()=>downloadReport(r);
+          $('printReportBtn').onclick=()=>{deck.querySelectorAll('details').forEach(d=>d.open=true);window.print();};
+          return;
+        }
+
+        // MAP SELECTION PHASE: Player freely picks from 2-3 open city pins!
+        if (G.phase === 'map') {
+          $('timerRail').style.display = 'none';
+          deck.innerHTML = `
+            <div class="dispatch-header">
+              <div class="dispatch-title">📍 کدام واحد را الان می‌سازی؟</div>
+              <div class="dispatch-sub">روی نقشه بالا یا یکی از کارت‌های زیر بزن</div>
+            </div>
+            <div class="dispatch-grid">
+              ${G.offered.map(slotIdx => {
+                const m = MISSIONS.find(x => x.id === G.slots[slotIdx]);
+                const urgent = slotIdx === G.urgentSlot;
+                return `
+                  <button type="button" class="dispatch-card ${urgent ? 'is-urgent' : ''}" data-pick-slot="${slotIdx}">
+                    <div class="dispatch-card-top">
+                      <span class="dispatch-card-icon">${m.icon}</span>
+                      ${urgent ? '<span class="dispatch-urgent-tag">🔥 فوری +۸۰</span>' : `<span class="dispatch-card-bldg">${m.building}</span>`}
+                    </div>
+                    <div class="dispatch-card-name">${m.title}</div>
+                    <div class="dispatch-card-bldg">${urgent ? m.building : m.chips[0]}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+          deck.querySelectorAll('[data-pick-slot]').forEach(btn => {
+            btn.addEventListener('click', () => selectSlot(Number(btn.dataset.pickSlot)));
+          });
+          return;
+        }
+
+        const fb = G.feedback;
+        const bannerHtml = fb ? `
+          <div class="result-banner ${fb.partial ? 'is-partial' : fb.ok ? 'is-ok' : 'is-bad'}">
+            <div class="result-text">
+              <div class="result-title">${fb.partial ? '◐' : fb.ok ? '✅' : '💥'} ${fb.title}</div>
+              <div class="result-note">${fb.note}</div>${fb.impact?impactHtml(fb.impact):''}
+            </div>
+            <button type="button" class="arcade-btn ${fb.ok ? 'green' : ''}" id="nextStepBtn">
+              ${fb.btnText}
+            </button>
+          </div>
+        ` : '';
+
+        // RANDOM TWIST PHASE (Mid-Game Bonus Challenge)
+        if (G.phase === 'twist' && G.activeTwist) {
+          const tw = G.activeTwist;
+          const rightIsGood = G.crisisOrder[0];
+          const rightText = rightIsGood ? tw.good : tw.bad;
+          const leftText = rightIsGood ? tw.bad : tw.good;
+
+          deck.innerHTML = `
+            <div class="crisis-stage">
+              <div class="swipe-card is-twist" id="swipeCard">
+                <span class="swipe-stamp right-stamp" id="stampRight">انتخاب راست 👈</span>
+                <span class="swipe-stamp left-stamp" id="stampLeft">👉 انتخاب چپ</span>
+                <div class="mission-top">
+                  <div class="mission-head">
+                    <div class="mission-icon-badge">${tw.icon}</div>
+                    <div>
+                      <div class="mission-title">${tw.title}</div>
+                      <div class="mission-building">پاسخ مناسب: امتیاز و جایزه جان یا تماس PMO؛ هر انتخاب روی شهر اثر دارد.</div>
+                    </div>
+                  </div>
+                  <span class="step-pill twist">⚡ رویداد ناگهانی</span>
+                </div>
+                <div class="crisis-prompt">${tw.prompt}</div>
+              </div>
+
+              ${bannerHtml}
+
+              <div class="dual-choices">
+                <button type="button" class="arcade-choice-btn choice-a" id="choiceRight" ${G.locked ? 'disabled' : ''}>
+                  <span class="choice-dir">→</span><span>${rightText}</span>
+                </button>
+                <button type="button" class="arcade-choice-btn choice-b" id="choiceLeft" ${G.locked ? 'disabled' : ''}>
+                  <span class="choice-dir">←</span><span>${leftText}</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          if (!G.locked) {
+            $('choiceRight').addEventListener('click', () => pickTwist(rightIsGood));
+            $('choiceLeft').addEventListener('click', () => pickTwist(!rightIsGood));
+            bindSwipeCard(rightIsGood, pickTwist);
+          }
+          const nextBtn = $('nextStepBtn');
+          if (nextBtn) nextBtn.addEventListener('click', advanceFlow);
+          return;
+        }
+
+        // ACTIVE MISSION (Tool or Crisis Phase)
+        const m = getCurrentMission();
+        const isUrgent = G.activeSlot === G.urgentSlot;
+
+        if (G.phase === 'tool') {
+          deck.innerHTML = `
+            <div class="mission-card" id="dropTarget">
+              <div class="mission-top">
+                <div class="mission-head">
+                  <div class="mission-icon-badge">${m.icon}</div>
+                  <div>
+                    <div class="mission-title">${m.title}</div>
+                    <div class="mission-building">ساخت «${m.building}»${isUrgent ? ' · اولویت زمانی (+۸۰)' : ''}</div>
+                  </div>
+                </div>
+                <span class="step-pill ${isUrgent ? 'urgent' : ''}">${isUrgent ? '🔥 فوری · ابزار' : 'مرحله ۱ · ابزار'}</span>
+              </div>
+
+              <div class="clue-chips">
+                ${m.chips.map(c => `<span class="clue-chip">${c}</span>`).join('')}
+              </div>
+
+              <div class="speech-bubble">${m.line}</div>
+              <div class="drop-hint">از پایین، گزینه مناسب را انتخاب کن یا آن را بکش و روی این کارت رها کن</div>
+            </div>
+
+            ${bannerHtml}
+
+            <div class="toolbox-dock ${G.proMode ? 'pro-mode' : ''}" id="toolboxDock">
+              ${TOOLS.map(t => {
+                const elim = G.eliminatedTools.includes(t.id);
+                return `
+                  <button type="button" class="tool-tile ${elim ? 'eliminated' : ''}" data-tool="${t.id}"
+                    style="--t-accent:${t.accent}" ${G.locked || elim ? 'disabled' : ''}>
+                    <span class="tool-tile-icon">${t.icon}</span>
+                    <span class="tool-tile-code">${t.code}</span>
+                    <span class="tool-tile-tag">${t.tag}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          if (!G.locked) bindToolInteractions();
+        } else {
+          const profile=PROFILE[m.id];
+          const pressure=G.pressure==='risk'?'ریسک شهر بالاست؛ تصمیم پرریسک در این مأموریت اثر بیشتری خواهد داشت.':G.pressure==='budget'?'بودجه شهر محدود است؛ تصمیم‌های پرهزینه در این مأموریت فشار بیشتری ایجاد می‌کنند.':'';
+          const options={strong:m.crisis.good,partial:profile[1],weak:m.crisis.bad};
+          const order=G.decisionOrder;
+          // Master mode keeps the same options but increases decision pressure.
+          deck.innerHTML = `<div class="crisis-stage">
+            <div class="mission-card"><div class="mission-top"><div class="mission-head"><div class="mission-icon-badge">${m.icon}</div><div><div class="mission-title">${m.building} · تصمیم کلیدی</div><div class="mission-building">بهترین اقدام را در این شرایط انتخاب کن.</div></div></div><span class="step-pill crisis">مرحله ۲ · چالش</span></div>
+            <div class="crisis-prompt">${m.crisis.prompt}</div>
+            ${pressure?`<div class="context-note">${pressure}</div>`:''}
+            ${G.pmoHintShown?`<div class="pmo-hint-box">نکته PMO: ${m.pmoHint}</div>`:''}</div>
+            ${bannerHtml}
+            <div class="choice-stack">${order.map((k,i)=>`<button type="button" class="arcade-choice-btn" data-decision="${k}" ${G.locked?'disabled':''}><span class="choice-dir">${fa(i+1)}</span><span>${options[k]}</span></button>`).join('')}</div>
+            </div>`;
+          if(!G.locked) deck.querySelectorAll('[data-decision]').forEach(b=>b.onclick=()=>pickCrisis(b.dataset.decision));
+        }
+
+        const nextBtn = $('nextStepBtn');
+        if (nextBtn) nextBtn.addEventListener('click', advanceFlow);
+      }
+
+      /* =========================================================
+         7. Tactile Pointer Drag-and-Drop (Tools) & Card Swipe
+         ========================================================= */
+      function bindToolInteractions() {
+        const target = $('dropTarget');
+        const tiles = document.querySelectorAll('.tool-tile:not(.eliminated)');
+
+        tiles.forEach(tile => {
+          const toolId = Number(tile.dataset.tool);
+          const tool = TOOLS[toolId];
+          let ghost = null;
+          let startX = 0, startY = 0, moved = false, dragging = false;
+
+          const cleanup = () => {
+            if (ghost) {
+              ghost.remove();
+              ghost = null;
+            }
+            target.classList.remove('drop-ready');
+            dragging = false;
+          };
+
+          tile.addEventListener('pointerdown', e => {
+            if (G.locked || tile.disabled) return;
+            dragging = true;
+            moved = false;
+            startX = e.clientX;
+            startY = e.clientY;
+            try { tile.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+
+          tile.addEventListener('pointermove', e => {
+            if (!dragging || G.locked) return;
+            const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+            if (!moved && dist > 10) {
+              moved = true;
+              ghost = document.createElement('div');
+              ghost.className = 'drag-ghost';
+              ghost.innerHTML = `<span>${tool.icon}</span><span>${tool.code}</span>`;
+              document.body.appendChild(ghost);
+            }
+            if (ghost) {
+              ghost.style.left = e.clientX + 'px';
+              ghost.style.top = e.clientY + 'px';
+              const r = target.getBoundingClientRect();
+              const over = e.clientX >= r.left - 18 && e.clientX <= r.right + 18 &&
+                           e.clientY >= r.top - 18 && e.clientY <= r.bottom + 18;
+              target.classList.toggle('drop-ready', over);
+            }
+          });
+
+          tile.addEventListener('pointerup', e => {
+            if (!dragging) return;
+            const wasDrag = moved;
+            const r = target.getBoundingClientRect();
+            const droppedOnCard = e.clientX >= r.left - 24 && e.clientX <= r.right + 24 &&
+                                  e.clientY >= r.top - 24 && e.clientY <= r.bottom + 24;
+            cleanup();
+            // Tap immediately selects; drag requires releasing over the mission card
+            if (!wasDrag || droppedOnCard) {
+              pickTool(toolId);
+            }
+          });
+
+          tile.addEventListener('pointercancel', cleanup);
+
+          tile.addEventListener('keydown', e => {
+            if (G.locked || tile.disabled) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              pickTool(toolId);
+            }
+          });
+        });
+      }
+
+      function bindSwipeCard(rightIsGood, onPick) {
+        const card = $('swipeCard');
+        const stampR = $('stampRight');
+        const stampL = $('stampLeft');
+        let startX = 0, dx = 0, active = false;
+
+        card.addEventListener('pointerdown', e => {
+          if (G.locked) return;
+          active = true;
+          startX = e.clientX;
+          dx = 0;
+          card.classList.add('dragging');
+          card.setPointerCapture(e.pointerId);
+        });
+
+        card.addEventListener('pointermove', e => {
+          if (!active || G.locked) return;
+          dx = e.clientX - startX;
+          const rot = Math.max(-14, Math.min(14, dx / 12));
+          card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+          stampR.style.opacity = dx > 25 ? Math.min(1, dx / 80) : 0;
+          stampL.style.opacity = dx < -25 ? Math.min(1, -dx / 80) : 0;
+        });
+
+        const endSwipe = () => {
+          if (!active) return;
+          active = false;
+          card.classList.remove('dragging');
+          stampR.style.opacity = 0;
+          stampL.style.opacity = 0;
+
+          if (dx > 75) {
+            card.style.transform = 'translateX(160px) rotate(14deg)';
+            onPick(rightIsGood);
+          } else if (dx < -75) {
+            card.style.transform = 'translateX(-160px) rotate(-14deg)';
+            onPick(!rightIsGood);
+          } else {
+            card.style.transform = '';
+          }
+        };
+
+        card.addEventListener('pointerup', endSwipe);
+        card.addEventListener('pointercancel', () => {active=false;card.classList.remove('dragging');card.style.transform='';stampR.style.opacity=0;stampL.style.opacity=0;});
+      }
+
+      /* =========================================================
+         8. Core Gameplay Scoring & Progression
+         ========================================================= */
+      function awardPoints(base, extraBonus = 0) {
+        G.combo++;
+        if (G.combo > G.maxCombo) G.maxCombo = G.combo;
+        const mult = Math.min(4, Math.max(1, G.combo));
+        const speedBonus = G.mode === 'arcade' ? Math.round(G.timeLeft * 2) : 0;
+        const proMult = G.proMode ? 1.25 : 1;
+        const total = Math.round((base * mult + speedBonus + extraBonus) * proMult);
+        G.score += total;
+        saveBest();
+        showXpPopup(`+${fa(total)}${mult > 1 ? ` (×${fa(mult)})` : ''}`);
+      }
+
+      function applyPenalty(label, loseHeart = true) {
+        G.mistakes++;
+        G.combo = 0;
+        sfx('bonk');
+        showHammerSmash(label);
+        if (loseHeart && G.mode === 'arcade') {
+          G.hearts = Math.max(0, G.hearts - 1);
+          if (G.hearts === 0) {
+            G.gameOver = true;
+            sfx('lose');
+          }
+        }
+      }
+
+      function pickTool(toolId) {
+        if (G.locked || G.eliminatedTools.includes(toolId)) return;
+        stopTimer();
+        G.locked = true;
+        const m = getCurrentMission();
+
+        if(G.toolFirst===null){G.toolFirst=toolId===m.toolId;G.log.push({kind:'tool',id:m.id,tool:m.toolId,quality:G.toolFirst?100:0,picked:TOOLS[toolId].full,expected:TOOLS[m.toolId].full,assisted:G.assisted,title:m.title});}
+        if (toolId === m.toolId) {
+          awardPoints(G.toolFirst?100:45);
+          sfx('pick');
+          G.feedback = {
+            ok: true,
+            title: `ابزار درست! (${TOOLS[toolId].full})`,
+            note: m.toolWin,
+            btnText: 'بریم سراغ چالش! ⚡'
+          };
+        } else {
+          const picked = TOOLS[toolId];
+          applyPenalty('تله چکش!');
+          const impact=applyImpact([-2,0,0,2]);
+          G.feedback = {
+            ok: false,
+            title: `«${picked.code}» به این کار نمی‌خورد!`,
+            note: `${picked.full} برای «${picked.tag}» است؛ دوباره به مشخصات کارت دقت کن.`, impact,
+            btnText: G.gameOver ? 'مشاهده نتیجه' : 'دوباره انتخاب کن ↺'
+          };
+        }
+        renderAll();
+      }
+
+      function pickCrisis(quality) {
+        if(G.screen!=='play'||G.phase!=='crisis'||G.locked||!['strong','partial','weak','timeout'].includes(quality))return;
+        stopTimer();G.locked=true;
+        const m=getCurrentMission(), p=PROFILE[m.id];
+        const strong=quality==='strong',partial=quality==='partial';
+        const delta=[...(strong?p[3]:partial?p[4]:p[5])];
+        if(G.proMode&&!strong){delta[0]-=2;delta[3]+=2;}
+        if(G.pressure==='risk'&&delta[3]>0)delta[3]+=3;
+        if(G.pressure==='budget'&&delta[0]<0&&!strong)delta[0]-=3;
+        const impact=applyImpact(delta);
+        G.log.push({kind:'decision',id:m.id,tool:m.toolId,title:m.title,topic:p[0],quality:strong?100:partial?50:0,picked:strong?m.crisis.good:partial?p[1]:quality==='timeout'?'بدون پاسخ':m.crisis.bad,expected:m.crisis.good,assisted:G.assisted});
+        if(strong){awardPoints(120,G.activeSlot===G.urgentSlot?80:0);sfx('build');launchConfetti(18);}
+        else if(partial){G.combo=0;G.score+=60;sfx('pick');}
+        else{applyPenalty(quality==='timeout'?'وقت تمام شد!':'تصمیم پرهزینه!');}
+        if(!G.builtSlots.includes(G.activeSlot)){G.builtSlots.push(G.activeSlot);G.justBuiltSlot=G.activeSlot;}
+        if(!strong)G.compromises.push(G.activeSlot);
+        G.feedback={ok:strong,partial,advance:true,impact,title:strong?'تصمیم سنجیده · واحد ساخته شد':partial?'تصمیم قابل قبول، اما ناقص':'واحد با پیامد نامطلوب تکمیل شد',note:strong?m.crisis.winMsg:partial?p[2]:quality==='timeout'?'فرصت تصمیم از دست رفت. گزینه مناسب‌تر: '+m.crisis.good:m.crisis.failMsg,btnText:G.gameOver?'مشاهده کارنامه':G.builtSlots.length===G.slots.length?'مشاهده کارنامه':'ادامه'};
+        renderAll();
+      }
+
+      function pickTwist(isGood) {
+        if (G.locked || !G.activeTwist) return;
+        stopTimer();
+        G.locked = true;
+        const tw = G.activeTwist;
+        const impact=applyImpact(isGood?TWIST_IMPACTS[TWISTS.indexOf(tw)]:[-8,0,-5,8]);
+        G.log.push({kind:'twist',title:tw.title,quality:isGood?100:0,picked:isGood?tw.good:tw.bad,expected:tw.good});
+        if (isGood) {
+          awardPoints(180);
+          let rewardText = '';
+          if (G.mode === 'arcade' && G.hearts < 3) {
+            G.hearts++;
+            rewardText = ' + ۱ جان ❤️';
+          } else {
+            G.pmoCharges++;
+            rewardText = ' + ۱ تماس PMO 📞';
+          }
+          sfx('build');
+          launchConfetti(22);
+          G.feedback = {
+            ok: true,
+            title: `⚡ رویداد با موفقیت مهار شد!${rewardText}`,
+            note: tw.winMsg, impact,
+            btnText: 'بازگشت به نقشه شهر ←'
+          };
+        } else {
+          // Twist misses reset combo without costing a heart so random events feel exciting & fair
+          applyPenalty('شوک سازمانی!', false);
+          G.feedback = {
+            ok: false,
+            title: 'فرصت جایزه از دست رفت!',
+            note: tw.failMsg, impact,
+            btnText: 'بازگشت به نقشه شهر ←'
+          };
+        }
+        renderAll();
+      }
+
+      function handleTimeout() {
+        if(G.phase==='crisis'){pickCrisis('timeout');return;}
+        G.locked = true;
+        if(G.phase==='tool'&&G.toolFirst===null){const m=getCurrentMission();G.toolFirst=false;G.log.push({kind:'tool',id:m.id,tool:m.toolId,quality:0,picked:'بدون پاسخ',expected:TOOLS[m.toolId].full,assisted:G.assisted,title:m.title});}
+        if (G.phase === 'twist') {
+          applyPenalty('وقت رویداد تمام شد!', false);
+          const impact=applyImpact([-8,0,-5,8]);
+          G.log.push({kind:'twist',title:G.activeTwist.title,quality:0,picked:'بدون پاسخ',expected:G.activeTwist.good});
+          G.feedback = {
+            ok: false,
+            title: '⏱ فرصت پاسخ به رویداد تمام شد!',
+            note: 'این بار جایزه رویداد را از دست دادی؛ برگردیم سراغ ساخت شهر.', impact,
+            btnText: 'بازگشت به نقشه شهر ←'
+          };
+        } else {
+          applyPenalty('وقت تمام شد!');
+          G.feedback = {
+            ok: false,
+            title: '⏱ زمان این تصمیم تمام شد!',
+            note: 'در حالت آرکید باید سریع‌تر تصمیم بگیری؛ نفس عمیق بکش و ادامه بده.',
+            btnText: G.gameOver ? 'مشاهده نتیجه' : 'تلاش دوباره ↺'
+          };
+        }
+        renderAll();
+      }
+
+      function advanceFlow() {
+        if (!G.feedback) return;
+        G.justBuiltSlot = null;
+
+        if (G.gameOver) {
+          G.screen = 'end';
+          saveBest();
+          renderAll();
+          return;
+        }
+
+        if (G.phase === 'twist') {
+          G.activeTwist = null;
+          G.phase = 'map';
+          refreshOfferedSlots();
+          G.locked = false;
+          G.feedback = null;
+          renderAll();
+          return;
+        }
+
+        if (G.feedback.ok || G.feedback.advance) {
+          if (G.phase === 'tool') {
+            G.phase = 'crisis';
+            G.assisted = false;
+            G.pmoHintShown = false;
+            G.crisisOrder = Math.random() < 0.5 ? [true, false] : [false, true];
+          } else if (G.phase === 'crisis') {
+            if (G.builtSlots.length >= G.slots.length) {
+              G.screen = 'end';
+              saveBest();
+              sfx('win');
+              launchConfetti(42);
+              renderAll();
+              return;
+            }
+            // Trigger a Random Mid-Game Twist after building #3 and #6!
+            const shouldTwist = (G.builtSlots.length === 3 && G.twistsDone === 0) ||
+                                (G.builtSlots.length === 6 && G.twistsDone === 1);
+            if (shouldTwist && G.twistQueue.length > 0) {
+              G.twistsDone++;
+              G.activeTwist = G.twistQueue.shift();
+              G.phase = 'twist';
+              G.crisisOrder = Math.random() < 0.5 ? [true, false] : [false, true];
+              G.locked = false;
+              G.feedback = null;
+              renderAll();
+              startTurnTimer(TWIST_SECONDS);
+              return;
+            }
+            G.activeSlot = null;
+            G.phase = 'map';
+            refreshOfferedSlots();
+          }
+        }
+
+        G.locked = false;
+        G.feedback = null;
+        renderAll();
+        if (G.phase === 'tool' || G.phase === 'crisis') startTurnTimer(TURN_SECONDS);
+      }
+
+      function renderAll() {
+        renderHud();
+        renderCity();
+        renderDeck();
+      }
+
+      /* =========================================================
+         9. Utilities, Modals, Keyboard Shortcuts & Boot
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      function copyTextSafe(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('کارنامه کپی شد!');
+        } catch (_) {
+          showToast('کپی خودکار در دسترس نبود.');
+        }
+      }
+
+      function buildGuide() {
+        $('guideGrid').innerHTML = TOOLS.map(t => `
+          <div class="guide-tile">
+            <div class="guide-tile-top">
+              <span>${t.icon} ${t.full}</span>
+              <span style="color:var(--accent);font-size:11.5px">${t.tag}</span>
+            </div>
+            <p>${t.hint}</p>
+          </div>
+        `).join('');
+      }
+
+      function bindControls() {
+        const closeGuide = () => {
+          $('guideModal').classList.remove('open');
+          if (G.screen === 'play' && !G.locked && (G.phase === 'tool' || G.phase === 'crisis' || G.phase === 'twist')) {
+            runTimerInterval();
+          }
+        };
+
+        $('pmoBtn').addEventListener('click', usePmoLifeline);
+        $('guideBtn').addEventListener('click', () => {
+          if(G.mode==='chill'||G.screen!=='play')stopTimer();
+          $('guideModal').classList.add('open');
+        });
+        $('closeGuideBtn').addEventListener('click', closeGuide);
+        $('okGuideBtn').addEventListener('click', closeGuide);
+        $('guideModal').addEventListener('click', e => {
+          if (e.target.id === 'guideModal') closeGuide();
+        });
+
+        $('soundBtn').addEventListener('click', () => {
+          soundOn = !soundOn;
+          $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+          if (soundOn) sfx('pick');
+        });
+
+        $('homeBtn').addEventListener('click', () => {
+          if(G.screen==='play'&&!window.confirm('این دور بازی رها شود؟ کارنامه دور ناتمام ذخیره نمی‌شود.'))return;
+          stopTimer();
+          G.screen = 'start';
+          G.builtSlots=[];G.compromises=[];G.score=0;
+          G.justBuiltSlot = null;
+          G.locked = false;
+          G.feedback = null;
+          renderAll();
+        });
+
+        // Desktop keyboard shortcuts for ultra-fast arcade play!
+        document.addEventListener('keydown', e => {
+          if ($('guideModal').classList.contains('open')) {
+            if (e.key === 'Escape') closeGuide();
+            return;
+          }
+          if (G.screen !== 'play') return;
+
+          if (G.locked && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            advanceFlow();
+            return;
+          }
+
+          if (!G.locked && G.phase === 'map') {
+            const idx = Number(e.key) - 1;
+            if (idx >= 0 && idx < G.offered.length) selectSlot(G.offered[idx]);
+          } else if (!G.locked && G.phase === 'tool') {
+            const num = Number(e.key);
+            if (num >= 1 && num <= 7) pickTool(num - 1);
+            if (e.key.toLowerCase() === 'p') usePmoLifeline();
+          } else if (!G.locked && G.phase === 'crisis') {
+            const choice=Number(e.key);if(choice>=1&&choice<=3)pickCrisis(G.decisionOrder[choice-1]);
+            if (e.key.toLowerCase() === 'p') usePmoLifeline();
+          } else if (!G.locked && G.phase === 'twist') {
+            if (e.key === 'ArrowRight') pickTwist(G.crisisOrder[0]);
+            if (e.key === 'ArrowLeft') pickTwist(!G.crisisOrder[0]);
+          }
+        });
+      }
+
+      window.onload = function () {
+        buildGuide();
+        bindControls();
+        renderAll();
+      };
+    })();
+  </script>
+</body>
+</html>
